@@ -85,9 +85,9 @@ const legend: [string, string][] = [
 
     <!-- Reference directions -->
     <line x1={E.x} y1={E.y} x2={E.x + R + 30} y2={E.y} class="ref"></line>
-    <text x={E.x + R - 5} y={E.y + 32} class="small" text-anchor="end"
-      >reference (λ = 0)</text
-    >
+    <text x={E.x + R - 5} y={E.y + 32} class="small" text-anchor="end">
+      reference (λ = 0)
+    </text>
     <line x1={C.x} y1={C.y} x2={C.x + r + 18} y2={C.y} class="ref"></line>
 
     <!-- Deferent -->
@@ -95,7 +95,8 @@ const legend: [string, string][] = [
     <path
       d={arc(E, R, 140 * deg, 162 * deg)}
       class="dir deferent-dir"
-      marker-end="url(#epi-arrow)"></path>
+      marker-end="url(#epi-arrow)"
+    ></path>
     <text
       x={f(E.x - R * 0.72 - 12)}
       y={f(E.y + R * 0.72 + 22)}
@@ -110,53 +111,62 @@ const legend: [string, string][] = [
     <path
       d={arc(C, r, 295 * deg, 330 * deg)}
       class="dir epicycle-dir"
-      marker-end="url(#epi-arrow)"></path>
+      marker-end="url(#epi-arrow)"
+    ></path>
     <text x={f(C.x + r * 0.71 + 8)} y={f(C.y - r * 0.71 - 4)} class="label">
       epicycle
     </text>
 
     <!-- Radii -->
     <line x1={E.x} y1={E.y} x2={f(C.x)} y2={f(C.y)} class="radius"></line>
-    <text x={f(RLabel.x)} y={f(RLabel.y)} class="sym">R</text>
+    <text x={f(RLabel.x)} y={f(RLabel.y)} class="sym">
+      R
+    </text>
     <line x1={f(C.x)} y1={f(C.y)} x2={f(M.x)} y2={f(M.y)} class="radius"></line>
-    <text x={f(rMid.x - 18)} y={f(rMid.y + 6)} class="sym">r</text>
+    <text x={f(rMid.x - 18)} y={f(rMid.y + 6)} class="sym">
+      r
+    </text>
 
     <!-- Angles -->
     <path d={arc(E, 62, 0, defAngle)} class="angle"></path>
-    <text x={f(defArcLabel.x)} y={f(defArcLabel.y - 1)} class="sym-sm"
-      >ωt + φ</text
-    >
+    <text x={f(defArcLabel.x)} y={f(defArcLabel.y - 1)} class="sym-sm">
+      ωt + φ
+    </text>
     <path d={arc(C, 20, 0, epiAngle)} class="angle"></path>
-    <text x={f(epiArcLabel.x)} y={f(epiArcLabel.y)} class="sym-sm">νt + ψ</text>
+    <text x={f(epiArcLabel.x)} y={f(epiArcLabel.y)} class="sym-sm">
+      νt + ψ
+    </text>
 
     <!-- Line of sight and observed longitude -->
     <line x1={E.x} y1={E.y} x2={f(M.x)} y2={f(M.y)} class="sight"></line>
     <path d={arc(E, 30, 0, lambda)} class="angle-accent"></path>
-    <text x={f(lambdaLabel.x - 5)} y={f(lambdaLabel.y + 5)} class="sym accent"
-      >λ</text
-    >
+    <text x={f(lambdaLabel.x - 5)} y={f(lambdaLabel.y + 5)} class="sym accent">
+      λ
+    </text>
 
     <!-- Bodies -->
     <circle cx={E.x} cy={E.y} r="7" class="earth"></circle>
-    <text x={E.x} y={E.y + 26} class="label" text-anchor="middle">Earth</text>
+    <text x={E.x} y={E.y + 26} class="label" text-anchor="middle">
+      Earth
+    </text>
     <circle cx={f(C.x)} cy={f(C.y)} r="3" class="centre"></circle>
     <circle cx={f(M.x)} cy={f(M.y)} r="6.5" class="mars"></circle>
-    <text x={f(M.x + 10)} y={f(M.y - 10)} class="label">Mars</text>
+    <text x={f(M.x + 10)} y={f(M.y - 10)} class="label">
+      Mars
+    </text>
 
     <!-- Legend -->
     <g transform="translate(480 100)">
-      {
-        legend.map(([sym, text], i) => (
-          <g transform={`translate(0 ${i * 28})`}>
-            <text x="0" y="0" class={sym === "λ" ? "sym accent" : "sym"}>
-              {sym}
-            </text>
-            <text x="22" y="0" class="small">
-              {text}
-            </text>
-          </g>
-        ))
-      }
+      {legend.map(([sym, text], i) => (
+        <g transform={`translate(0 ${i * 28})`}>
+          <text x="0" y="0" class={sym === "λ" ? "sym accent" : "sym"}>
+            {sym}
+          </text>
+          <text x="22" y="0" class="small">
+            {text}
+          </text>
+        </g>
+      ))}
     </g>
   </svg>
   {caption && <figcaption>{caption}</figcaption>}

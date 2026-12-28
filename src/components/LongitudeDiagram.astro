@@ -88,341 +88,17 @@ const l2 = polar(C, 150, 225 * deg);
 ---
 
 <figure class="not-prose longitude-diagram">
-  {
-    variant === "triangle" ? (
-      <div class="panels">
-        <p class="panel-title">(a) View from above the solar system</p>
-        <svg
-          viewBox={`0 0 ${T.w} ${T.h}`}
-          role="img"
-          aria-label="View from above: the page is the ecliptic plane. Earth is at the origin and Mars at point P, with the right triangle x, y and rho. A large arc around Earth, marked 0, 30, 60 and 90 degrees, is the ecliptic as seen from Earth: the circle of directions in which the planets appear on the sky. The line of sight to Mars meets that arc at lambda, about 31 degrees."
-        >
-          <defs>
-            <marker
-              id="lon-arrow"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto-start-reverse"
-            >
-              <path d="M0 0 L10 5 L0 10 z" class="arrowhead" />
-            </marker>
-          </defs>
-
-          {/* Axes: both lie in the ecliptic plane */}
-          <line
-            x1={O.x - 30}
-            y1={O.y}
-            x2={O.x + skyR + 160}
-            y2={O.y}
-            class="axis"
-            marker-end="url(#lon-arrow)"
-          />
-          <line
-            x1={O.x}
-            y1={O.y + 20}
-            x2={O.x}
-            y2={O.y - skyR - 40}
-            class="axis"
-            marker-end="url(#lon-arrow)"
-          />
-          <text
-            x={O.x + skyR + 160}
-            y={O.y + 22}
-            class="small"
-            text-anchor="end"
-          >
-            toward ♈︎ (λ = 0°)
-          </text>
-          <text x={O.x + 10} y={O.y - skyR - 30} class="small">
-            toward λ = 90°
-          </text>
-
-          {/* The ecliptic as seen from Earth */}
-          <path d={arc(O, skyR, -6 * deg, 98 * deg)} class="sky-circle" />
-          {skyTicks.map(t => {
-            const a = polar(O, skyR - 6, t * deg);
-            const b = polar(O, skyR + 6, t * deg);
-            const l = polar(O, skyR + 20, t * deg);
-            const pos =
-              t === 0
-                ? { x: b.x + 4, y: b.y - 8, anchor: "start" }
-                : t === 90
-                  ? { x: b.x - 10, y: b.y + 4, anchor: "end" }
-                  : { x: l.x, y: l.y + 4, anchor: "middle" };
-            return (
-              <>
-                <line
-                  x1={f(a.x)}
-                  y1={f(a.y)}
-                  x2={f(b.x)}
-                  y2={f(b.y)}
-                  class="sky-tick"
-                />
-                <text
-                  x={f(pos.x)}
-                  y={f(pos.y)}
-                  class="small"
-                  text-anchor={pos.anchor}
-                >
-                  {t}°
-                </text>
-              </>
-            );
-          })}
-          <text
-            x={f(polar(O, skyR + 14, 52 * deg).x)}
-            y={f(polar(O, skyR + 14, 52 * deg).y)}
-            class="note"
-          >
-            the ecliptic, as seen from Earth
-          </text>
-
-          {/* Page = ecliptic plane */}
-          <g transform="translate(430 40)">
-            <circle cx="7" cy="-4" r="7" class="out-of-page" />
-            <circle cx="7" cy="-4" r="1.8" class="earth" />
-            <text x="22" y="0" class="note">
-              page = ecliptic plane
-            </text>
-            <text x="22" y="18" class="note">
-              ecliptic north (β) points
-            </text>
-            <text x="22" y="34" class="note">
-              out of the page
-            </text>
-          </g>
-
-          {/* Line of sight: Earth → Mars → the sky */}
-          <line
-            x1={O.x}
-            y1={O.y}
-            x2={f(onSky.x)}
-            y2={f(onSky.y)}
-            class="sight"
-          />
-          <line
-            x1={f(onSky.x)}
-            y1={f(onSky.y)}
-            x2={f(beyond.x)}
-            y2={f(beyond.y)}
-            class="sight faint"
-          />
-          <circle cx={f(onSky.x)} cy={f(onSky.y)} r="5" class="on-sky" />
-          <text
-            x={f(onSky.x + 10)}
-            y={f(onSky.y - 38)}
-            class="label accent-text"
-          >
-            Mars on the sky
-          </text>
-          <text x={f(onSky.x + 10)} y={f(onSky.y - 22)} class="note accent">
-            λ ≈ 31° (observed)
-          </text>
-
-          {/* Triangle */}
-          <line x1={O.x} y1={O.y} x2={f(Fp.x)} y2={f(Fp.y)} class="side" />
-          <line
-            x1={f(Fp.x)}
-            y1={f(Fp.y)}
-            x2={f(P.x)}
-            y2={f(P.y)}
-            class="side"
-          />
-          <path
-            d={`M${f(Fp.x - 12)} ${Fp.y} V${Fp.y - 12} H${f(Fp.x)}`}
-            class="thin"
-          />
-          <text
-            x={f((O.x + Fp.x) / 2)}
-            y={O.y + 22}
-            class="sym"
-            text-anchor="middle"
-          >
-            x
-          </text>
-          <text x={f(P.x + 8)} y={f((Fp.y + P.y) / 2 + 6)} class="sym">
-            y
-          </text>
-          <text
-            x={f(rhoLabel.x)}
-            y={f(rhoLabel.y)}
-            class="note"
-            text-anchor="middle"
-            transform={`rotate(${f(-lam / deg)} ${f(rhoLabel.x)} ${f(rhoLabel.y)})`}
-          >
-            <tspan class="sym">ρ</tspan> (not observed)
-          </text>
-
-          {/* λ */}
-          <path d={arc(O, 40, 0, lam)} class="angle-accent" />
-          <text x={f(lamLabel.x)} y={f(lamLabel.y + 5)} class="sym accent">
-            λ
-          </text>
-
-          {/* Bodies */}
-          <circle cx={O.x} cy={O.y} r="7" class="earth" />
-          <text x={O.x - 12} y={O.y + 22} class="label" text-anchor="end">
-            Earth
-          </text>
-          <circle cx={f(P.x)} cy={f(P.y)} r="6.5" class="mars" />
-          <text x={f(P.x - 10)} y={f(P.y - 10)} class="label" text-anchor="end">
-            Mars
-          </text>
-        </svg>
-        <p class="panel-title">
-          (b) What the observer sees: Mars against the stars
-        </p>
-        <svg
-          viewBox={`0 0 ${S.w} ${S.h}`}
-          role="img"
-          aria-label={`A strip of night sky along the ecliptic, with ecliptic longitude increasing to the left (east). The vernal equinox at longitude 0 is on the right. Mars appears on the ecliptic at longitude ${Math.round(marsLamDeg)} degrees, among the background stars, at the same angle lambda as in the view from above.`}
-        >
-          <defs>
-            <marker
-              id="lon-arrow-sky"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto-start-reverse"
-            >
-              <path d="M0 0 L10 5 L0 10 z" class="arrowhead-accent" />
-            </marker>
-          </defs>
-
-          <text x={band.x0} y={band.y0 - 12} class="small">
-            ← east
-          </text>
-          <text x={band.x1} y={band.y0 - 12} class="small" text-anchor="end">
-            west →
-          </text>
-
-          <rect
-            x={band.x0}
-            y={band.y0}
-            width={band.x1 - band.x0}
-            height={band.y1 - band.y0}
-            rx="6"
-            class="sky"
-          />
-
-          {/* Constellation regions */}
-          {constellations.map(c => (
-            <>
-              {c.from > lamMin && (
-                <line
-                  x1={f(skyX(c.from))}
-                  y1={band.y0}
-                  x2={f(skyX(c.from))}
-                  y2={band.y1}
-                  class="boundary"
-                />
-              )}
-              <text
-                x={f(skyX((c.from + c.to) / 2))}
-                y={band.y0 + 16}
-                class="const"
-                text-anchor="middle"
-              >
-                {c.name}
-              </text>
-            </>
-          ))}
-
-          {stars.map(st => (
-            <circle cx={f(st.x)} cy={f(st.y)} r={f(st.r)} class="star" />
-          ))}
-
-          {/* Ecliptic */}
-          <line
-            x1={band.x0}
-            y1={eclY}
-            x2={band.x1}
-            y2={eclY}
-            class="ecliptic"
-          />
-          <text x={band.x0 + 6} y={eclY - 6} class="note">
-            ecliptic (the circle in (a), unrolled)
-          </text>
-
-          {/* Vernal equinox */}
-          <line
-            x1={f(ariesX)}
-            y1={band.y0}
-            x2={f(ariesX)}
-            y2={band.y1}
-            class="aries"
-          />
-          <text x={f(ariesX + 6)} y={eclY - 6} class="small">
-            ♈︎
-          </text>
-
-          {/* Mars */}
-          <circle cx={f(marsX)} cy={eclY} r="6.5" class="mars" />
-          <text x={f(marsX)} y={eclY - 14} class="label" text-anchor="middle">
-            Mars
-          </text>
-
-          {/* Longitude axis */}
-          {lamTicks.map(t => (
-            <>
-              <line
-                x1={f(skyX(t))}
-                y1={band.y1}
-                x2={f(skyX(t))}
-                y2={band.y1 + 5}
-                class="axis"
-              />
-              <text
-                x={f(skyX(t))}
-                y={band.y1 + 19}
-                class="small"
-                text-anchor="middle"
-              >
-                {t}°
-              </text>
-            </>
-          ))}
-
-          {/* λ measured eastward from ♈ */}
-          <line
-            x1={f(ariesX)}
-            y1={band.y1 + 36}
-            x2={f(marsX + 2)}
-            y2={band.y1 + 36}
-            class="lam-arrow"
-            marker-end="url(#lon-arrow-sky)"
-          />
-          <line
-            x1={f(ariesX)}
-            y1={band.y1 + 28}
-            x2={f(ariesX)}
-            y2={band.y1 + 44}
-            class="lam-tick"
-          />
-          <text
-            x={f((ariesX + marsX) / 2)}
-            y={band.y1 + 60}
-            class="sym accent"
-            text-anchor="middle"
-          >
-            λ ≈ {Math.round(marsLamDeg)}°
-          </text>
-        </svg>
-      </div>
-    ) : (
+  {variant === "triangle" ? (
+    <div class="panels">
+      <p class="panel-title">(a) View from above the solar system</p>
       <svg
-        viewBox={`0 0 ${Q.w} ${Q.h}`}
+        viewBox={`0 0 ${T.w} ${T.h}`}
         role="img"
-        aria-label="Points P1 at (1, 1) and P2 at (−1, −1) lie on the same line through the origin, so y over x equals 1 for both and the ordinary arctangent gives 45 degrees for both. atan2 gives 45 degrees for P1 and −135 degrees, that is 225 degrees, for P2."
+        aria-label="View from above: the page is the ecliptic plane. Earth is at the origin and Mars at point P, with the right triangle x, y and rho. A large arc around Earth, marked 0, 30, 60 and 90 degrees, is the ecliptic as seen from Earth: the circle of directions in which the planets appear on the sky. The line of sight to Mars meets that arc at lambda, about 31 degrees."
       >
         <defs>
           <marker
-            id="lon-arrow-q"
+            id="lon-arrow"
             viewBox="0 0 10 10"
             refX="8"
             refY="5"
@@ -432,8 +108,159 @@ const l2 = polar(C, 150, 225 * deg);
           >
             <path d="M0 0 L10 5 L0 10 z" class="arrowhead" />
           </marker>
+        </defs>
+
+        {/* Axes: both lie in the ecliptic plane */}
+        <line
+          x1={O.x - 30}
+          y1={O.y}
+          x2={O.x + skyR + 160}
+          y2={O.y}
+          class="axis"
+          marker-end="url(#lon-arrow)"
+        />
+        <line
+          x1={O.x}
+          y1={O.y + 20}
+          x2={O.x}
+          y2={O.y - skyR - 40}
+          class="axis"
+          marker-end="url(#lon-arrow)"
+        />
+        <text x={O.x + skyR + 160} y={O.y + 22} class="small" text-anchor="end">
+          toward ♈︎ (λ = 0°)
+        </text>
+        <text x={O.x + 10} y={O.y - skyR - 30} class="small">
+          toward λ = 90°
+        </text>
+
+        {/* The ecliptic as seen from Earth */}
+        <path d={arc(O, skyR, -6 * deg, 98 * deg)} class="sky-circle" />
+        {skyTicks.map(t => {
+          const a = polar(O, skyR - 6, t * deg);
+          const b = polar(O, skyR + 6, t * deg);
+          const l = polar(O, skyR + 20, t * deg);
+          const pos =
+            t === 0
+              ? { x: b.x + 4, y: b.y - 8, anchor: "start" }
+              : t === 90
+                ? { x: b.x - 10, y: b.y + 4, anchor: "end" }
+                : { x: l.x, y: l.y + 4, anchor: "middle" };
+          return (
+            <>
+              <line
+                x1={f(a.x)}
+                y1={f(a.y)}
+                x2={f(b.x)}
+                y2={f(b.y)}
+                class="sky-tick"
+              />
+              <text
+                x={f(pos.x)}
+                y={f(pos.y)}
+                class="small"
+                text-anchor={pos.anchor}
+              >
+                {t}°
+              </text>
+            </>
+          );
+        })}
+        <text
+          x={f(polar(O, skyR + 14, 52 * deg).x)}
+          y={f(polar(O, skyR + 14, 52 * deg).y)}
+          class="note"
+        >
+          the ecliptic, as seen from Earth
+        </text>
+
+        {/* Page = ecliptic plane */}
+        <g transform="translate(430 40)">
+          <circle cx="7" cy="-4" r="7" class="out-of-page" />
+          <circle cx="7" cy="-4" r="1.8" class="earth" />
+          <text x="22" y="0" class="note">
+            page = ecliptic plane
+          </text>
+          <text x="22" y="18" class="note">
+            ecliptic north (β) points
+          </text>
+          <text x="22" y="34" class="note">
+            out of the page
+          </text>
+        </g>
+
+        {/* Line of sight: Earth → Mars → the sky */}
+        <line x1={O.x} y1={O.y} x2={f(onSky.x)} y2={f(onSky.y)} class="sight" />
+        <line
+          x1={f(onSky.x)}
+          y1={f(onSky.y)}
+          x2={f(beyond.x)}
+          y2={f(beyond.y)}
+          class="sight faint"
+        />
+        <circle cx={f(onSky.x)} cy={f(onSky.y)} r="5" class="on-sky" />
+        <text x={f(onSky.x + 10)} y={f(onSky.y - 38)} class="label accent-text">
+          Mars on the sky
+        </text>
+        <text x={f(onSky.x + 10)} y={f(onSky.y - 22)} class="note accent">
+          λ ≈ 31° (observed)
+        </text>
+
+        {/* Triangle */}
+        <line x1={O.x} y1={O.y} x2={f(Fp.x)} y2={f(Fp.y)} class="side" />
+        <line x1={f(Fp.x)} y1={f(Fp.y)} x2={f(P.x)} y2={f(P.y)} class="side" />
+        <path
+          d={`M${f(Fp.x - 12)} ${Fp.y} V${Fp.y - 12} H${f(Fp.x)}`}
+          class="thin"
+        />
+        <text
+          x={f((O.x + Fp.x) / 2)}
+          y={O.y + 22}
+          class="sym"
+          text-anchor="middle"
+        >
+          x
+        </text>
+        <text x={f(P.x + 8)} y={f((Fp.y + P.y) / 2 + 6)} class="sym">
+          y
+        </text>
+        <text
+          x={f(rhoLabel.x)}
+          y={f(rhoLabel.y)}
+          class="note"
+          text-anchor="middle"
+          transform={`rotate(${f(-lam / deg)} ${f(rhoLabel.x)} ${f(rhoLabel.y)})`}
+        >
+          <tspan class="sym">ρ</tspan> (not observed)
+        </text>
+
+        {/* λ */}
+        <path d={arc(O, 40, 0, lam)} class="angle-accent" />
+        <text x={f(lamLabel.x)} y={f(lamLabel.y + 5)} class="sym accent">
+          λ
+        </text>
+
+        {/* Bodies */}
+        <circle cx={O.x} cy={O.y} r="7" class="earth" />
+        <text x={O.x - 12} y={O.y + 22} class="label" text-anchor="end">
+          Earth
+        </text>
+        <circle cx={f(P.x)} cy={f(P.y)} r="6.5" class="mars" />
+        <text x={f(P.x - 10)} y={f(P.y - 10)} class="label" text-anchor="end">
+          Mars
+        </text>
+      </svg>
+      <p class="panel-title">
+        (b) What the observer sees: Mars against the stars
+      </p>
+      <svg
+        viewBox={`0 0 ${S.w} ${S.h}`}
+        role="img"
+        aria-label={`A strip of night sky along the ecliptic, with ecliptic longitude increasing to the left (east). The vernal equinox at longitude 0 is on the right. Mars appears on the ecliptic at longitude ${Math.round(marsLamDeg)} degrees, among the background stars, at the same angle lambda as in the view from above.`}
+      >
+        <defs>
           <marker
-            id="lon-arrow-accent"
+            id="lon-arrow-sky"
             viewBox="0 0 10 10"
             refX="8"
             refY="5"
@@ -445,103 +272,247 @@ const l2 = polar(C, 150, 225 * deg);
           </marker>
         </defs>
 
-        {/* Axes */}
+        <text x={band.x0} y={band.y0 - 12} class="small">
+          ← east
+        </text>
+        <text x={band.x1} y={band.y0 - 12} class="small" text-anchor="end">
+          west →
+        </text>
+
+        <rect
+          x={band.x0}
+          y={band.y0}
+          width={band.x1 - band.x0}
+          height={band.y1 - band.y0}
+          rx="6"
+          class="sky"
+        />
+
+        {/* Constellation regions */}
+        {constellations.map(c => (
+          <>
+            {c.from > lamMin && (
+              <line
+                x1={f(skyX(c.from))}
+                y1={band.y0}
+                x2={f(skyX(c.from))}
+                y2={band.y1}
+                class="boundary"
+              />
+            )}
+            <text
+              x={f(skyX((c.from + c.to) / 2))}
+              y={band.y0 + 16}
+              class="const"
+              text-anchor="middle"
+            >
+              {c.name}
+            </text>
+          </>
+        ))}
+
+        {stars.map(st => (
+          <circle cx={f(st.x)} cy={f(st.y)} r={f(st.r)} class="star" />
+        ))}
+
+        {/* Ecliptic */}
+        <line x1={band.x0} y1={eclY} x2={band.x1} y2={eclY} class="ecliptic" />
+        <text x={band.x0 + 6} y={eclY - 6} class="note">
+          ecliptic (the circle in (a), unrolled)
+        </text>
+
+        {/* Vernal equinox */}
         <line
-          x1={C.x - 170}
-          y1={C.y}
-          x2={C.x + 170}
-          y2={C.y}
-          class="axis"
-          marker-end="url(#lon-arrow-q)"
+          x1={f(ariesX)}
+          y1={band.y0}
+          x2={f(ariesX)}
+          y2={band.y1}
+          class="aries"
+        />
+        <text x={f(ariesX + 6)} y={eclY - 6} class="small">
+          ♈︎
+        </text>
+
+        {/* Mars */}
+        <circle cx={f(marsX)} cy={eclY} r="6.5" class="mars" />
+        <text x={f(marsX)} y={eclY - 14} class="label" text-anchor="middle">
+          Mars
+        </text>
+
+        {/* Longitude axis */}
+        {lamTicks.map(t => (
+          <>
+            <line
+              x1={f(skyX(t))}
+              y1={band.y1}
+              x2={f(skyX(t))}
+              y2={band.y1 + 5}
+              class="axis"
+            />
+            <text
+              x={f(skyX(t))}
+              y={band.y1 + 19}
+              class="small"
+              text-anchor="middle"
+            >
+              {t}°
+            </text>
+          </>
+        ))}
+
+        {/* λ measured eastward from ♈ */}
+        <line
+          x1={f(ariesX)}
+          y1={band.y1 + 36}
+          x2={f(marsX + 2)}
+          y2={band.y1 + 36}
+          class="lam-arrow"
+          marker-end="url(#lon-arrow-sky)"
         />
         <line
-          x1={C.x}
-          y1={C.y + 160}
-          x2={C.x}
-          y2={C.y - 160}
-          class="axis"
-          marker-end="url(#lon-arrow-q)"
+          x1={f(ariesX)}
+          y1={band.y1 + 28}
+          x2={f(ariesX)}
+          y2={band.y1 + 44}
+          class="lam-tick"
         />
-        <text x={C.x + 168} y={C.y + 20} class="sym" text-anchor="end">
-          x
+        <text
+          x={f((ariesX + marsX) / 2)}
+          y={band.y1 + 60}
+          class="sym accent"
+          text-anchor="middle"
+        >
+          λ ≈ {Math.round(marsLamDeg)}°
         </text>
-        <text x={C.x + 10} y={C.y - 148} class="sym">
-          y
-        </text>
-        <text x={C.x + u} y={C.y + 20} class="small" text-anchor="middle">
-          1
-        </text>
-        <text x={C.x - u} y={C.y - 8} class="small" text-anchor="middle">
-          −1
-        </text>
-
-        {/* The shared line y/x = 1 */}
-        <line
-          x1={f(l2.x)}
-          y1={f(l2.y)}
-          x2={f(l1.x)}
-          y2={f(l1.y)}
-          class="shared"
-        />
-        <text x={f(l1.x + 6)} y={f(l1.y - 10)} class="small">
-          y/x = 1
-        </text>
-
-        {/* atan2 angles */}
-        <path
-          d={arc(C, 42, 0, 43 * deg)}
-          class="angle-accent"
-          marker-end="url(#lon-arrow-accent)"
-        />
-        <text x={C.x + 50} y={C.y - 14} class="note accent">
-          45°
-        </text>
-        <path
-          d={arc(C, 26, 0, 222 * deg)}
-          class="angle-dir"
-          marker-end="url(#lon-arrow-q)"
-        />
-        <text x={C.x - 34} y={C.y - 30} class="note" text-anchor="end">
-          225° (= −135°)
-        </text>
-
-        {/* Points */}
-        <line x1={C.x} y1={C.y} x2={P1.x} y2={P1.y} class="ray accent-stroke" />
-        <line x1={C.x} y1={C.y} x2={P2.x} y2={P2.y} class="ray" />
-        <circle cx={P1.x} cy={P1.y} r="6.5" class="mars" />
-        <text x={P1.x + 12} y={P1.y + 5} class="label">
-          P₁ = (1, 1)
-        </text>
-        <circle cx={P2.x} cy={P2.y} r="6.5" class="p2" />
-        <text x={P2.x - 12} y={P2.y - 10} class="label" text-anchor="end">
-          P₂ = (−1, −1)
-        </text>
-        <circle cx={C.x} cy={C.y} r="4" class="earth" />
-
-        {/* Comparison */}
-        <g transform={`translate(${C.x + 190} 120)`}>
-          <text x="0" y="0" class="head">
-            tan⁻¹(y/x)
-          </text>
-          <text x="0" y="24" class="small">
-            P₁ → 45°
-          </text>
-          <text x="0" y="46" class="small">
-            P₂ → 45° ✗
-          </text>
-          <text x="0" y="96" class="head">
-            atan2(y, x)
-          </text>
-          <text x="0" y="120" class="small">
-            P₁ → 45°
-          </text>
-          <text x="0" y="142" class="small">
-            P₂ → −135° ✓
-          </text>
-        </g>
       </svg>
-    )
-  }
+    </div>
+  ) : (
+    <svg
+      viewBox={`0 0 ${Q.w} ${Q.h}`}
+      role="img"
+      aria-label="Points P1 at (1, 1) and P2 at (−1, −1) lie on the same line through the origin, so y over x equals 1 for both and the ordinary arctangent gives 45 degrees for both. atan2 gives 45 degrees for P1 and −135 degrees, that is 225 degrees, for P2."
+    >
+      <defs>
+        <marker
+          id="lon-arrow-q"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0 L10 5 L0 10 z" class="arrowhead" />
+        </marker>
+        <marker
+          id="lon-arrow-accent"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0 L10 5 L0 10 z" class="arrowhead-accent" />
+        </marker>
+      </defs>
+
+      {/* Axes */}
+      <line
+        x1={C.x - 170}
+        y1={C.y}
+        x2={C.x + 170}
+        y2={C.y}
+        class="axis"
+        marker-end="url(#lon-arrow-q)"
+      />
+      <line
+        x1={C.x}
+        y1={C.y + 160}
+        x2={C.x}
+        y2={C.y - 160}
+        class="axis"
+        marker-end="url(#lon-arrow-q)"
+      />
+      <text x={C.x + 168} y={C.y + 20} class="sym" text-anchor="end">
+        x
+      </text>
+      <text x={C.x + 10} y={C.y - 148} class="sym">
+        y
+      </text>
+      <text x={C.x + u} y={C.y + 20} class="small" text-anchor="middle">
+        1
+      </text>
+      <text x={C.x - u} y={C.y - 8} class="small" text-anchor="middle">
+        −1
+      </text>
+
+      {/* The shared line y/x = 1 */}
+      <line
+        x1={f(l2.x)}
+        y1={f(l2.y)}
+        x2={f(l1.x)}
+        y2={f(l1.y)}
+        class="shared"
+      />
+      <text x={f(l1.x + 6)} y={f(l1.y - 10)} class="small">
+        y/x = 1
+      </text>
+
+      {/* atan2 angles */}
+      <path
+        d={arc(C, 42, 0, 43 * deg)}
+        class="angle-accent"
+        marker-end="url(#lon-arrow-accent)"
+      />
+      <text x={C.x + 50} y={C.y - 14} class="note accent">
+        45°
+      </text>
+      <path
+        d={arc(C, 26, 0, 222 * deg)}
+        class="angle-dir"
+        marker-end="url(#lon-arrow-q)"
+      />
+      <text x={C.x - 34} y={C.y - 30} class="note" text-anchor="end">
+        225° (= −135°)
+      </text>
+
+      {/* Points */}
+      <line x1={C.x} y1={C.y} x2={P1.x} y2={P1.y} class="ray accent-stroke" />
+      <line x1={C.x} y1={C.y} x2={P2.x} y2={P2.y} class="ray" />
+      <circle cx={P1.x} cy={P1.y} r="6.5" class="mars" />
+      <text x={P1.x + 12} y={P1.y + 5} class="label">
+        P₁ = (1, 1)
+      </text>
+      <circle cx={P2.x} cy={P2.y} r="6.5" class="p2" />
+      <text x={P2.x - 12} y={P2.y - 10} class="label" text-anchor="end">
+        P₂ = (−1, −1)
+      </text>
+      <circle cx={C.x} cy={C.y} r="4" class="earth" />
+
+      {/* Comparison */}
+      <g transform={`translate(${C.x + 190} 120)`}>
+        <text x="0" y="0" class="head">
+          tan⁻¹(y/x)
+        </text>
+        <text x="0" y="24" class="small">
+          P₁ → 45°
+        </text>
+        <text x="0" y="46" class="small">
+          P₂ → 45° ✗
+        </text>
+        <text x="0" y="96" class="head">
+          atan2(y, x)
+        </text>
+        <text x="0" y="120" class="small">
+          P₁ → 45°
+        </text>
+        <text x="0" y="142" class="small">
+          P₂ → −135° ✓
+        </text>
+      </g>
+    </svg>
+  )}
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 

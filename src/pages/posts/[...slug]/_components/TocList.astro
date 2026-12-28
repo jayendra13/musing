@@ -8,12 +8,10 @@ const { items } = Astro.props;
 ---
 
 <ol>
-  {
-    items.map(item => (
-      <li>
-        <a href={`#${item.slug}`} set:html={renderHeadingText(item.text)} />
-        {item.children.length > 0 && <Astro.self items={item.children} />}
-      </li>
-    ))
-  }
+  {items.map(item => (
+    <li>
+      <a href={`#${item.slug}`} set:html={renderHeadingText(item.text)} />
+      {item.children.length > 0 && <Astro.self items={item.children} />}
+    </li>
+  ))}
 </ol>

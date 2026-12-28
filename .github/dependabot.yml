@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # astro check (@astrojs/check) only supports TypeScript 5 and 6.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # rehype-katex pins katex ^0.16; a newer katex would split CSS and renderer versions.
+      - dependency-name: katex
+        update-types: ["version-update:semver-minor"]
     groups:
       minor-and-patch:
         applies-to: version-updates

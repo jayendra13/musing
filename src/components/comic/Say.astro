@@ -15,5 +15,7 @@ const side = who === "alice" ? "left" : "right";
 
 <div class={`say say-${side}`}>
   <Avatar {who} {mood} flip={side === "right"} />
-  <div class="bubble"><slot /></div>
+  <div class="bubble">
+    <slot />
+  </div>
 </div>

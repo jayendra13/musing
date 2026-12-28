@@ -53,16 +53,14 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
       data-svg
     >
       <g class="grid" data-yticks>
-        {
-          yTicks.map(t => (
-            <g>
-              <line x1={PLOT.margin.left} x2={plotRight} y1={t.y} y2={t.y} />
-              <text x={PLOT.margin.left - 8} y={t.y} class="ylabel">
-                {t.label}
-              </text>
-            </g>
-          ))
-        }
+        {yTicks.map(t => (
+          <g>
+            <line x1={PLOT.margin.left} x2={plotRight} y1={t.y} y2={t.y} />
+            <text x={PLOT.margin.left - 8} y={t.y} class="ylabel">
+              {t.label}
+            </text>
+          </g>
+        ))}
       </g>
       <g class="xaxis">
         <line
@@ -70,14 +68,13 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
           x2={plotRight}
           y1={plotBottom}
           y2={plotBottom}
-          class="axis"></line>
-        {
-          X_TICKS.map(t => (
-            <text x={xScale(t)} y={plotBottom + 18} class="xlabel">
-              {t}
-            </text>
-          ))
-        }
+          class="axis"
+        ></line>
+        {X_TICKS.map(t => (
+          <text x={xScale(t)} y={plotBottom + 18} class="xlabel">
+            {t}
+          </text>
+        ))}
         <text
           x={(PLOT.margin.left + plotRight) / 2}
           y={PLOT.height - 4}
@@ -102,7 +99,8 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
           x2={mle?.x ?? 0}
           y1={mle?.y ?? 0}
           y2={plotBottom}
-          data-mle-line></line>
+          data-mle-line
+        ></line>
         <circle cx={mle?.x ?? 0} cy={mle?.y ?? 0} r="5" data-mle-dot></circle>
       </g>
 
@@ -113,38 +111,38 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
     </svg>
 
     <figcaption>
-      <span data-readout aria-live="polite">{mleText}</span>
+      <span data-readout aria-live="polite">
+        {mleText}
+      </span>
       {caption && <span class="caption">{caption}</span>}
     </figcaption>
 
-    {
-      interactive && (
-        <div class="controls" data-controls hidden>
-          <label>
-            Heads <output data-heads-out>{heads}</output>
-            <input
-              type="range"
-              min="0"
-              max={max}
-              step="1"
-              value={heads}
-              data-heads-input
-            />
-          </label>
-          <label>
-            Tails <output data-tails-out>{tails}</output>
-            <input
-              type="range"
-              min="0"
-              max={max}
-              step="1"
-              value={tails}
-              data-tails-input
-            />
-          </label>
-        </div>
-      )
-    }
+    {interactive && (
+      <div class="controls" data-controls hidden>
+        <label>
+          Heads <output data-heads-out>{heads}</output>
+          <input
+            type="range"
+            min="0"
+            max={max}
+            step="1"
+            value={heads}
+            data-heads-input
+          />
+        </label>
+        <label>
+          Tails <output data-tails-out>{tails}</output>
+          <input
+            type="range"
+            min="0"
+            max={max}
+            step="1"
+            value={tails}
+            data-tails-input
+          />
+        </label>
+      </div>
+    )}
   </figure>
 </likelihood-plot>
 
