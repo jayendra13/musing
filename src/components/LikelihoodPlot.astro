@@ -70,8 +70,7 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
           x2={plotRight}
           y1={plotBottom}
           y2={plotBottom}
-          class="axis"
-        />
+          class="axis"></line>
         {
           X_TICKS.map(t => (
             <text x={xScale(t)} y={plotBottom + 18} class="xlabel">
@@ -79,7 +78,11 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
             </text>
           ))
         }
-        <text x={(PLOT.margin.left + plotRight) / 2} y={PLOT.height - 4} class="xlabel title">
+        <text
+          x={(PLOT.margin.left + plotRight) / 2}
+          y={PLOT.height - 4}
+          class="xlabel title"
+        >
           θ (probability of heads)
         </text>
       </g>
@@ -90,8 +93,8 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
         L(θ | D)
       </text>
 
-      <path d={area} class="area" data-area />
-      <path d={curve} class="curve" data-curve />
+      <path d={area} class="area" data-area></path>
+      <path d={curve} class="curve" data-curve></path>
 
       <g class="mle" data-mle style={mle ? undefined : "display:none"}>
         <line
@@ -99,14 +102,13 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
           x2={mle?.x ?? 0}
           y1={mle?.y ?? 0}
           y2={plotBottom}
-          data-mle-line
-        />
-        <circle cx={mle?.x ?? 0} cy={mle?.y ?? 0} r="5" data-mle-dot />
+          data-mle-line></line>
+        <circle cx={mle?.x ?? 0} cy={mle?.y ?? 0} r="5" data-mle-dot></circle>
       </g>
 
       <g class="hover" data-hover style="display:none">
-        <line y1={PLOT.margin.top} y2={plotBottom} data-hover-line />
-        <circle r="4" data-hover-dot />
+        <line y1={PLOT.margin.top} y2={plotBottom} data-hover-line></line>
+        <circle r="4" data-hover-dot></circle>
       </g>
     </svg>
 
@@ -120,11 +122,25 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
         <div class="controls" data-controls hidden>
           <label>
             Heads <output data-heads-out>{heads}</output>
-            <input type="range" min="0" max={max} step="1" value={heads} data-heads-input />
+            <input
+              type="range"
+              min="0"
+              max={max}
+              step="1"
+              value={heads}
+              data-heads-input
+            />
           </label>
           <label>
             Tails <output data-tails-out>{tails}</output>
-            <input type="range" min="0" max={max} step="1" value={tails} data-tails-input />
+            <input
+              type="range"
+              min="0"
+              max={max}
+              step="1"
+              value={tails}
+              data-tails-input
+            />
           </label>
         </div>
       )
@@ -159,14 +175,20 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
       const controls = this.querySelector<HTMLElement>("[data-controls]");
       if (controls) {
         controls.hidden = false;
-        this.$<HTMLInputElement>("[data-heads-input]").addEventListener("input", e => {
-          this.heads = Number((e.target as HTMLInputElement).value);
-          this.update();
-        });
-        this.$<HTMLInputElement>("[data-tails-input]").addEventListener("input", e => {
-          this.tails = Number((e.target as HTMLInputElement).value);
-          this.update();
-        });
+        this.$<HTMLInputElement>("[data-heads-input]").addEventListener(
+          "input",
+          e => {
+            this.heads = Number((e.target as HTMLInputElement).value);
+            this.update();
+          }
+        );
+        this.$<HTMLInputElement>("[data-tails-input]").addEventListener(
+          "input",
+          e => {
+            this.tails = Number((e.target as HTMLInputElement).value);
+            this.update();
+          }
+        );
       }
 
       const svg = this.$<SVGSVGElement>("[data-svg]");
@@ -179,7 +201,10 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
     }
 
     update() {
-      const { curve, area, yTicks, yMax, mle } = buildPlot(this.heads, this.tails);
+      const { curve, area, yTicks, yMax, mle } = buildPlot(
+        this.heads,
+        this.tails
+      );
       this.yMax = yMax;
       this.$("[data-heads-out]").textContent = String(this.heads);
       this.$("[data-tails-out]").textContent = String(this.tails);
@@ -229,7 +254,9 @@ const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
     hover(svg: SVGSVGElement, e: PointerEvent) {
       const ctm = svg.getScreenCTM();
       if (!ctm) return;
-      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+        ctm.inverse()
+      );
       const theta = thetaFromX(pt.x);
       const value = likelihood(theta, this.heads, this.tails);
       const x = String(xScale(theta));

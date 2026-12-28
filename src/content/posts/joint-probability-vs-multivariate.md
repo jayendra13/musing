@@ -16,7 +16,9 @@ how to make a difference between multivariate distribution and join probability 
 Your intuition is correct: a multivariate probability distribution and a joint probability distribution are often the same mathematical object. The difference is primarily in the perspective and terminology, not necessarily in the mathematics.
 
 However, there is a subtle distinction worth understanding.
+
 ## Joint distribution: Emphasis on the relationship between random variables
+
 Suppose we have two random variables:
 
 $$
@@ -33,6 +35,7 @@ We define their joint probability distribution:
 $P(X=x,Y=y)$
 
 For continuous random variables, we use a joint probability density function:
+
 $$
 f_{X,Y}(x,y)
 $$
@@ -50,6 +53,7 @@ f_Y(y)=\int_{-\infty}^{\infty}f_{X,Y}(x,y)\,dx
 $$
 
 And their conditional distributions:
+
 $$
 f_{X\mid Y}(x\mid y)
 =
@@ -60,8 +64,8 @@ So, the term joint distribution emphasizes the relationship between multiple ran
 
 ## Multivariate distribution: Emphasis on dimensionality
 
-
 Now imagine that instead of two random variables, we have a vector of random variables:
+
 $$
 \mathbf X =
 \begin{bmatrix}
@@ -72,6 +76,7 @@ X_3
 $$
 
 For example:
+
 $$
 \mathbf X =
 \begin{bmatrix}
@@ -82,6 +87,7 @@ $$
 $$
 
 We can describe their probability distribution using:
+
 $$
 f_{\mathbf X}(x_1,x_2,x_3)
 $$
@@ -90,8 +96,8 @@ This is called a multivariate probability distribution.
 
 The emphasis is on the fact that we are modelling a random vector with multiple dimensions.
 
-
 For example, the multivariate Gaussian distribution is:
+
 $$
 \boxed{
 f_{\mathbf X}(\mathbf x)
@@ -107,21 +113,24 @@ f_{\mathbf X}(\mathbf x)
 $$
 
 Here:
+
 - $d$: Number of random variables (dimensions).
 - $\boldsymbol\mu$: Mean vector.
 - $\Sigma$: Covariance matrix.
-This distribution jointly describes all $d$ random variables.
+  This distribution jointly describes all $d$ random variables.
 
 ## So, are they the same?
+
 Let's make the distinction explicit.
 
-| Term | What it emphasizes | Mathematical object |
-| --- | --- | --- |
-| Joint distribution | Multiple random variables considered together | $P(X_1,\ldots,X_d)$ |
-| Multivariate distribution | Distribution of a random vector | $P(\mathbf X)$ |
-| Multivariate Gaussian | A particular family of multivariate distributions | $\mathcal N(\boldsymbol\mu,\Sigma)$ |
+| Term                      | What it emphasizes                                | Mathematical object                 |
+| ------------------------- | ------------------------------------------------- | ----------------------------------- |
+| Joint distribution        | Multiple random variables considered together     | $P(X_1,\ldots,X_d)$                 |
+| Multivariate distribution | Distribution of a random vector                   | $P(\mathbf X)$                      |
+| Multivariate Gaussian     | A particular family of multivariate distributions | $\mathcal N(\boldsymbol\mu,\Sigma)$ |
 
 For the same random variables:
+
 $$
 \boxed{
 P(X_1,\ldots,X_d)
@@ -135,12 +144,15 @@ These are two notations for the same joint distribution.
 There is no mathematical difference in this case.
 
 ## An important subtlety: Multivariate doesn't necessarily mean dependent
+
 Suppose we have three random variables:
+
 $$
 X_1,X_2,X_3
 $$
 
 Their joint distribution can be factorized as:
+
 $$
 P(X_1,X_2,X_3)
 =

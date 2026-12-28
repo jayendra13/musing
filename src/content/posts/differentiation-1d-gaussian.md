@@ -12,6 +12,7 @@ description: "Step-by-step partial derivatives of the 1D Gaussian density with r
 ---
 
 ### 1. Start with the Gaussian density
+
 $$
 \mathcal N(x\mid\mu,\sigma^2)
 =
@@ -23,9 +24,11 @@ $$
 
 We want:
 $\frac{\partial}{\partial\mu} \mathcal N(x\mid\mu,\sigma^2)$ and $\frac{\partial}{\partial\sigma} \mathcal N(x\mid\mu,\sigma^2)$
- 
+
 ### 2. Apply the chain rule
+
 Recall the exponential derivative:
+
 $$
 \frac{d}{dx}e^{f(x)}
 =
@@ -33,6 +36,7 @@ e^{f(x)}f'(x)
 $$
 
 Therefore:
+
 $$
 \begin{aligned}
 &\frac{\partial}{\partial\mu}
@@ -82,11 +86,10 @@ $$
 \end{aligned}
 $$
 
-
-
 ### 3. Differentiate the exponent
 
 #### with respect to $\mu$
+
 $$
 \begin{aligned}
 &\frac{\partial}{\partial\mu}
@@ -104,6 +107,7 @@ $$
 $$
 
 #### with respect to $\sigma$
+
 $$
 \begin{aligned}
 &\frac{\partial}{\partial\sigma}
@@ -127,7 +131,9 @@ $$
 $$
 
 #### Normalising constant with respect to $\sigma$
+
 Since $\sqrt{2\pi\sigma^2} = \sqrt{2\pi}\,\sigma$:
+
 $$
 \begin{aligned}
 \frac{\partial}{\partial\sigma}
@@ -147,9 +153,11 @@ $$
 So differentiating the constant just multiplies it by $-\frac{1}{\sigma}$.
 
 ### 4. Combine the results
+
 Substituting:
 
 #### For partial derivative wrt $\mu$
+
 $$
 \begin{aligned}
 \frac{\partial}{\partial\mu}
@@ -170,6 +178,7 @@ $$
 $$
 
 #### For partial derivative wrt $\sigma$
+
 $$
 \begin{aligned}
 \frac{\partial}{\partial\sigma}
@@ -197,6 +206,7 @@ $$
 Both terms of the product rule contain the original density, so we factor it out.
 
 Hence:
+
 $$
 \boxed{
 \begin{aligned}

@@ -47,7 +47,9 @@ function textWithMath(node, state) {
     state.math = true;
     return `$${plainText(node)}$`;
   }
-  return (node.children ?? []).map(child => textWithMath(child, state)).join("");
+  return (node.children ?? [])
+    .map(child => textWithMath(child, state))
+    .join("");
 }
 
 function plainText(node) {

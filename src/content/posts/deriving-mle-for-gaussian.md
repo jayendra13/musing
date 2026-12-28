@@ -12,12 +12,15 @@ description: "Deriving the maximum likelihood estimates of a Gaussian's mean and
 ---
 
 ### 1. Define the problem
+
 Suppose we have collected measurements from a population:
+
 $$
 X_1,X_2,\ldots,X_N
 $$
 
 We assume these observations are independently drawn from a Gaussian distribution.
+
 $$
 X_i\sim\mathcal{N}(\mu,\sigma^2)
 $$
@@ -25,6 +28,7 @@ $$
 We don't know the population mean or variance.
 
 Our objective is to estimate:
+
 $$
 \theta=(\mu,\sigma^2)
 $$
@@ -34,7 +38,9 @@ using Maximum Likelihood Estimation.
 In other words, we want to find the values of $\mu$ and $\sigma^2$ that make our observed dataset most likely under the assumed model.
 
 ### 2. Write down the probability density function
+
 The Gaussian PDF is:
+
 $$
 f(x|\mu,\sigma^2)
 =
@@ -49,9 +55,11 @@ This gives us the probability density of an observation $$x$$, assuming particul
 For our dataset, we need to consider all $N$ observations.
 
 ### 3. Construct the likelihood function
+
 Because we assume the observations are independent, their joint density is the product of their individual densities.
 
 This is an application of the multiplication rule of probability.
+
 $$
 L(\mu,\sigma^2|X)
 =
@@ -59,6 +67,7 @@ L(\mu,\sigma^2|X)
 $$
 
 Substituting the Gaussian PDF:
+
 $$
 L(\mu,\sigma^2|X)
 =
@@ -70,6 +79,7 @@ L(\mu,\sigma^2|X)
 $$
 
 We can simplify:
+
 $$
 \boxed{
 L(\mu,\sigma^2|X)
@@ -85,14 +95,17 @@ $$
 This is our likelihood function.
 
 Notice that our unknowns are now explicitly visible:
+
 - $\mu$
 - $\sigma^2$
-Everything else comes from our observed dataset.
+  Everything else comes from our observed dataset.
 
 ### 4. Take the logarithm
+
 As we discussed earlier, maximizing likelihood is equivalent to maximizing log-likelihood.
 
 Let's take the logarithm:
+
 $$
 \ell(\mu,\sigma^2)
 =
@@ -100,6 +113,7 @@ $$
 $$
 
 Using logarithmic properties:
+
 $$
 \boxed{
 \ell=
@@ -115,7 +129,9 @@ We now have a function of two unknown parameters.
 We will maximize it with respect to each parameter.
 
 ### 5. Derive the MLE for the mean
+
 First, differentiate the log-likelihood with respect to $\mu$.
+
 $$
 \frac{\partial\ell}{\partial\mu}
 =
@@ -125,6 +141,7 @@ $$
 $$
 
 Using the chain rule:
+
 $$
 \frac{\partial}{\partial\mu}
 (X_i-\mu)^2
@@ -133,6 +150,7 @@ $$
 $$
 
 Therefore:
+
 $$
 \frac{\partial\ell}{\partial\mu}
 =
@@ -141,22 +159,26 @@ $$
 $$
 
 Set the derivative to zero:
+
 $$
 \frac{1}{\sigma^2}
 \sum_{i=1}^{N}(X_i-\mu)=0
 $$
 
 Since variance is positive:
+
 $$
 \sum_{i=1}^{N}(X_i-\mu)=0
 $$
 
 Expanding:
+
 $$
 \sum_{i=1}^{N}X_i-N\mu=0
 $$
 
 Finally:
+
 $$
 \boxed{
 \hat{\mu}_{MLE}
@@ -170,14 +192,17 @@ This is the arithmetic mean of our observations.
 An interesting result: the maximum likelihood estimate of the population mean is simply the sample mean.
 
 ### 6. Derive the MLE for variance
+
 Now differentiate the log-likelihood with respect to \(\sigma^2\).
 
 For convenience, let:
+
 $$
 v=\sigma^2
 $$
 
 Our log-likelihood becomes:
+
 $$
 \ell=
 -\frac{N}{2}\log(2\pi)
@@ -186,6 +211,7 @@ $$
 $$
 
 Differentiate with respect to $$v$$:
+
 $$
 \frac{\partial\ell}{\partial v}
 =
@@ -196,6 +222,7 @@ $$
 $$
 
 Set it to zero:
+
 $$
 -\frac{N}{2v}
 +
@@ -204,11 +231,13 @@ $$
 $$
 
 Multiply both sides by $$2v^2$$:
+
 $$
 -Nv+\sum_{i=1}^{N}(X_i-\mu)^2=0
 $$
 
 Therefore:
+
 $$
 v=
 \frac{1}{N}
@@ -216,6 +245,7 @@ v=
 $$
 
 Substituting our estimated mean:
+
 $$
 \boxed{
 \hat{\sigma}_{MLE}^{2}

@@ -10,6 +10,7 @@ tags:
   - mixture-models
 description: "An introduction to Expectation-Maximisation: the incomplete-data problem it solves, using a mixture of two populations with unknown membership as the running example."
 ---
+
 My take on Rieman hypotheis
 People are arguing over usage of automatic theorem prover and new way of doing mathematics.
 
@@ -18,9 +19,7 @@ People are arguing over usage of automatic theorem prover and new way of doing m
 The first treasie goes back to Euclid, he tried to cover the algebra by geometry, beacuse early humans had geometry as tool to understand the math.
 Our current curriculum about calculus relies on the notion of limits, but when historically when theory was being developed by newton and leibnitz they conceptulised it using the infinitesimal and later X developed the notion eplison delta with limits.
 
-When newton was developing the calculus instead of 
-
-
+When newton was developing the calculus instead of
 
 - All 4 lights are connected to single board
 - There are total three switches

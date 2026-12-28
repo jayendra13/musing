@@ -79,7 +79,10 @@ export function buildPlot(heads: number, tails: number) {
   const yTicks: { y: number; label: string }[] = [];
   for (let i = 0; i * step <= yMax * (1 + 1e-9); i++) {
     const v = i * step;
-    yTicks.push({ y: yScale(v, yMax), label: formatValue(Number(v.toPrecision(6))) });
+    yTicks.push({
+      y: yScale(v, yMax),
+      label: formatValue(Number(v.toPrecision(6))),
+    });
   }
 
   const mle =

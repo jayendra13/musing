@@ -14,16 +14,18 @@ description: "Applying MLE to a Gaussian mixture model: deriving the mean, varia
 
 For a single Gaussian, maximum likelihood estimation (MLE) gives a closed-form answer: the mean and variance are just the sample mean and sample variance. For a mixture of Gaussians, and for mixture models in general, no such direct answer exists.
 
-In this post we will see why. We start from the single-Gaussian case, write down the log-likelihood of a Gaussian mixture, and then differentiate it with respect to each component's mean $\mu_k$, variance $\sigma_k^2$ and mixing proportion $\pi_k$. Along the way the *responsibilities* $\gamma_{ik}$ appear naturally, and every MLE equation turns out to be a weighted version of the single-Gaussian one. The catch is that the weights themselves depend on the parameters we are solving for, and that circularity is exactly what motivates the EM algorithm.
+In this post we will see why. We start from the single-Gaussian case, write down the log-likelihood of a Gaussian mixture, and then differentiate it with respect to each component's mean $\mu_k$, variance $\sigma_k^2$ and mixing proportion $\pi_k$. Along the way the _responsibilities_ $\gamma_{ik}$ appear naturally, and every MLE equation turns out to be a weighted version of the single-Gaussian one. The catch is that the weights themselves depend on the parameters we are solving for, and that circularity is exactly what motivates the EM algorithm.
 
 ### 1. Compare a single Gaussian with a Gaussian mixture
 
 For a single Gaussian:
+
 $$
 p(x\mid\mu,\sigma^2)=\mathcal N(x\mid\mu,\sigma^2)
 $$
 
 We maximize:
+
 $$
 \ell(\mu,\sigma^2)=
 -\frac N2\log(2\pi\sigma^2)
@@ -31,6 +33,7 @@ $$
 $$
 
 Differentiating and setting the derivatives to zero gives:
+
 $$
 \hat\mu=\frac1N\sum_i x_i
 $$
@@ -44,10 +47,13 @@ These are direct analytical solutions.
 ### 2. The log-likelihood of a mixture
 
 Now consider a likelihood of a mixture model,
+
 $$
 L(\theta)=\prod_{i=1}^{N}p(x_i\mid\theta)
 $$
+
 where $\theta$ now collects the parameters of every component:
+
 $$
 \theta=\{\pi_k,\mu_k,\sigma_k^2\}_{k=1}^{K}
 $$
@@ -63,6 +69,7 @@ $$
 $$
 
 If it is a two component gaussian here is how it looks for simplicity
+
 $$
 \ell(\theta)=
 \sum_i\log\left[
@@ -73,6 +80,7 @@ $$
 $$
 
 and in general, for $K$ components:
+
 $$
 \ell(\theta)=
 \sum_{i=1}^{N}\log\left[
@@ -158,6 +166,7 @@ The last step uses the derivative of the Gaussian density from [Differentiation 
 ### 4. Introduce responsibilities
 
 Define:
+
 $$
 \boxed{
 \gamma_{ik}
@@ -176,17 +185,21 @@ This is the posterior probability that component $k$ generated observation $x_i$
 <!-- The most important idea is that Bayes' theorem reverses the direction of conditioning. We start with a model of how observations arise from possible causes, and then use an observation to reason about those causes. -->
 
 Two properties we will use below: each $\gamma_{ik}$ lies between $0$ and $1$, and for every observation the responsibilities add up to one,
+
 $$
 \sum_{k=1}^{K}\gamma_{ik}=1 .
 $$
 
 It is also convenient to name the total responsibility of component $k$,
+
 $$
 N_k=\sum_{i=1}^{N}\gamma_{ik},
 $$
-which you can read as the *effective number of points* assigned to component $k$.
+
+which you can read as the _effective number of points_ assigned to component $k$.
 
 Our derivative becomes:
+
 $$
 \boxed{
 \frac{\partial\ell}{\partial\mu_k}
@@ -199,6 +212,7 @@ $$
 ### 5. Solve for $\mu_k$
 
 Setting the derivative to zero:
+
 $$
 \begin{aligned}
 0
@@ -247,6 +261,7 @@ $$
 $$
 
 Final result
+
 $$
 \boxed{
 \mu_k
@@ -351,6 +366,7 @@ Again the Gaussian derivative comes from [Differentiation of Gaussian Density Fu
 ### 7. Solve for $\sigma_k^2$
 
 Setting the derivative to zero:
+
 $$
 \begin{aligned}
 0
@@ -401,6 +417,7 @@ $$
 $$
 
 Final result
+
 $$
 \boxed{
 \sigma_k^2
@@ -415,11 +432,13 @@ The variance of component $k$ is the **weighted average squared distance** from 
 ### 8. Solve for the mixing proportions $\pi_k$
 
 The mixing proportions are not free: they must be non-negative and add up to one,
+
 $$
 \sum_{k=1}^{K}\pi_k=1 .
 $$
 
 So we maximise the log-likelihood subject to this constraint, using a Lagrange multiplier $\lambda$:
+
 $$
 \mathcal L(\theta,\lambda)
 =
@@ -429,6 +448,7 @@ $$
 $$
 
 Differentiate with respect to $\pi_k$:
+
 $$
 \begin{aligned}
 \frac{\partial\mathcal L}{\partial\pi_k}
@@ -465,6 +485,7 @@ $$
 $$
 
 Setting it to zero:
+
 $$
 \begin{aligned}
 0
@@ -481,6 +502,7 @@ N_k
 $$
 
 To find $\lambda$, sum both sides over all components:
+
 $$
 \begin{aligned}
 \lambda\sum_{k=1}^{K}\pi_k
@@ -498,6 +520,7 @@ N
 $$
 
 Final result
+
 $$
 \boxed{
 \pi_k
@@ -513,6 +536,7 @@ The weight of component $k$ is the **average responsibility** it takes for the d
 ### 9. Why there is no closed-form solution
 
 Putting the three results together:
+
 $$
 \boxed{
 \begin{aligned}
@@ -535,6 +559,7 @@ These look just like the single-Gaussian answers from step 1, only weighted. In 
 $\hat\mu=\frac1N\sum_i x_i$ and $\hat\sigma^2=\frac1N\sum_i(x_i-\hat\mu)^2$.
 
 But there is a catch. The responsibilities themselves depend on the parameters:
+
 $$
 \gamma_{ik}
 =

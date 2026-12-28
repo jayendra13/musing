@@ -14,6 +14,7 @@ description: "Finding the maximum likelihood estimate for a coin that landed hea
 Maximum Likelihood Estimation is a method of finding the parameter values that maximize the likelihood of the observed data.
 
 Mathematically:
+
 $$
 \boxed{
 \hat{\theta}_{MLE}
@@ -27,15 +28,16 @@ The notation $$\operatorname{argmax}$$ means:
 
 Find the value of $$\theta$$ at which the function reaches its maximum.
 
-
 Let's derive it for our coin.
 
 We have:
+
 $$
 L(\theta)=\theta^4(1-\theta)
 $$
 
 Instead of maximizing this directly, we take its logarithm.
+
 $$
 \ell(\theta)
 =
@@ -47,6 +49,7 @@ $$
 $$
 
 Differentiate with respect to $$\theta$$:
+
 $$
 \frac{d\ell}{d\theta}
 =
@@ -54,6 +57,7 @@ $$
 $$
 
 Set the derivative to zero:
+
 $$
 \frac{4}{\theta}
 =
@@ -69,11 +73,13 @@ $$
 $$
 
 Therefore:
+
 $$
 \boxed{\hat{\theta}_{MLE}=0.8}
 $$
 
 ### Why do we use log-likelihood?
+
 You might wonder why we took the logarithm.
 
 There are three main reasons:
@@ -81,11 +87,13 @@ There are three main reasons:
 1. It simplifies multiplication.
 
 For independent observations:
+
 $$
 L(\theta)=\prod_{i=1}^{N}P(x_i|\theta)
 $$
 
 Taking logarithms:
+
 $$
 \ell(\theta)=
 \sum_{i=1}^{N}\log P(x_i|\theta)
@@ -106,6 +114,7 @@ Sums of logarithms are generally easier to work with than products of probabilit
 An important mathematical property:
 
 Since logarithm is a strictly increasing function,
+
 $$
 \underset{\theta}{\operatorname{argmax}}\ L(\theta)
 =
