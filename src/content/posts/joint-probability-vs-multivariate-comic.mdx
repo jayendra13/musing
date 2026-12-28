@@ -1,0 +1,114 @@
+---
+author: Jayendra Parmar
+pubDatetime: 2026-11-26T12:00:00Z
+title: "Joint or Multivariate? A Comic"
+slug: joint-probability-vs-multivariate-comic
+featured: false
+draft: false
+tags:
+  - statistics
+  - comics
+description: "A short comic about two names for one idea: Alice and Bob work out why a joint distribution and a multivariate distribution are the same object seen from two angles."
+---
+
+import { Comic, Panel, Caption, Board, Say, Avatar } from "@/components/comic";
+
+This is the comic version of [Joint Probability vs Multivariate Distribution](../joint-probability-vs-multivariate/). Same reasoning, told as a story.
+
+<Comic label="Joint or Multivariate? A comic">
+
+<Panel title>
+<p class="comic-title"><strong>Joint or Multivariate?</strong></p>
+<p>Two names, one idea</p>
+<div class="cast">
+<figure><Avatar who="alice" mood="happy" size={110} /><figcaption>Alice</figcaption></figure>
+<figure><Avatar who="bob" mood="happy" size={110} flip /><figcaption>Bob</figcaption></figure>
+</div>
+</Panel>
+
+<Panel>
+<Say who="alice" mood="puzzled">Wait… aren't these the same thing?</Say>
+<Say who="bob">Mostly, yes. Same maths, different emphasis.</Say>
+</Panel>
+
+<Panel>
+<Caption>Bob grabs a notebook.</Caption>
+<Say who="bob">Say we measure people. Two random variables:</Say>
+<Board>$X = \text{height}, \quad Y = \text{weight}$</Board>
+<Say who="alice">Two numbers for every person.</Say>
+</Panel>
+
+<Panel>
+<Say who="bob">Describing them *together* gives their joint distribution.</Say>
+<Board>$P(X=x,\,Y=y)$ <br /> or, for continuous variables, <br /> $f_{X,Y}(x,y)$</Board>
+<Say who="alice" mood="surprised">So it's about both at once!</Say>
+</Panel>
+
+<Panel>
+<Say who="bob">From the joint, we can recover each variable on its own: the marginals.</Say>
+<Board>$\displaystyle f_X(x)=\int_{-\infty}^{\infty} f_{X,Y}(x,y)\,dy$</Board>
+<Say who="alice">Integrate out the one you don't care about.</Say>
+</Panel>
+
+<Panel>
+<Say who="bob">And one *given* the other: the conditional.</Say>
+<Board>$\displaystyle f_{X\mid Y}(x\mid y)=\frac{f_{X,Y}(x,y)}{f_Y(y)}$</Board>
+<Caption>"Joint" stresses the **relationship** between several random variables.</Caption>
+</Panel>
+
+<Panel>
+<Caption>The next day, at the campus weather station.</Caption>
+<Say who="bob">Now take three readings and stack them into one vector.</Say>
+<Board>$\mathbf X = \begin{bmatrix} \text{Temperature} \\ \text{Humidity} \\ \text{Wind speed} \end{bmatrix}$</Board>
+</Panel>
+
+<Panel>
+<Say who="alice" mood="puzzled">So it's one random thing… with three dimensions?</Say>
+<Board>$f_{\mathbf X}(x_1, x_2, x_3)$</Board>
+<Say who="bob" mood="happy">Exactly. That's a multivariate distribution.</Say>
+<Caption>"Multivariate" stresses the **dimension** of one random vector.</Caption>
+</Panel>
+
+<Panel wide>
+<Say who="alice" mood="surprised">Oh! Like the famous multivariate Gaussian?</Say>
+<Board>$\displaystyle f_{\mathbf X}(\mathbf x)=\frac{1}{(2\pi)^{d/2}|\Sigma|^{1/2}}\exp\!\left(-\tfrac12(\mathbf x-\boldsymbol\mu)^{T}\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\right)$</Board>
+<Say who="bob">Right: $d$ dimensions, mean vector $\boldsymbol\mu$, covariance matrix $\Sigma$. Just one particular *family* of multivariate distributions.</Say>
+</Panel>
+
+<Panel wide>
+<Caption>Alice writes it all down.</Caption>
+
+| Term | What it emphasizes | Mathematical object |
+| --- | --- | --- |
+| Joint distribution | Several random variables together | $P(X_1,\ldots,X_d)$ |
+| Multivariate distribution | One random vector | $P(\mathbf X)$ |
+| Multivariate Gaussian | One family of multivariate distributions | $\mathcal N(\boldsymbol\mu,\Sigma)$ |
+
+</Panel>
+
+<Panel>
+<Say who="alice" mood="puzzled">So for the same variables, it's just two ways of writing it?</Say>
+<Board>$P(X_1,\ldots,X_d) = P(\mathbf X)$</Board>
+<Say who="bob" mood="happy">Same object. No mathematical difference.</Say>
+</Panel>
+
+<Panel>
+<Say who="alice">But "multivariate" means the variables depend on each other, right?</Say>
+<Say who="bob" mood="surprised">Nope! That's a common trap.</Say>
+</Panel>
+
+<Panel>
+<Say who="bob">If three variables are independent, the joint just factorises:</Say>
+<Board>$P(X_1,X_2,X_3) = P(X_1)\,P(X_2)\,P(X_3)$</Board>
+<Say who="bob">It's still a joint, multivariate distribution.</Say>
+</Panel>
+
+<Panel>
+<Caption>**Joint**: several variables, together. **Multivariate**: one random vector. Same distribution, different point of view.</Caption>
+<Say who="alice" mood="happy">Two names, one idea!</Say>
+<Say who="bob" mood="happy">And neither one means "dependent".</Say>
+</Panel>
+
+</Comic>
+
+<small>Characters drawn with [Open Peeps](https://www.openpeeps.com/) by Pablo Stanley (CC0).</small>

@@ -1,0 +1,437 @@
+---
+author: Jayendra Parmar
+pubDatetime: 2026-11-22T10:00:00Z
+title: Deriving Kepler's Laws
+slug: deriving-keplers-laws
+featured: true
+draft: true
+tags:
+  - astronomy
+  - kepler
+  - history
+  - modelling
+description: "From points of light in the night sky to Kepler's ellipses: epicycles, why heliocentrism won, and a plan to rebuild Mars's orbit from angular observations alone."
+---
+
+import EpicycleDiagram from "@/components/EpicycleDiagram.astro";
+import LongitudeDiagram from "@/components/LongitudeDiagram.astro";
+
+Kepler's laws of planetary motion are three rules that describe how planets orbit the Sun. Johannes Kepler found them using Tycho Brahe's observations of Mars:
+
+1. Planets move in ellipses, with the Sun at one focus.
+2. A planet sweeps out equal areas in equal times.
+3. The square of the orbital period is proportional to the cube of the semi-major axis.
+
+Today we learn these as facts. The question I want to explore is how anyone could have *found* them. From Earth, the night sky is just tiny points of light. How did people get from that to ellipses around the Sun?
+
+In this post I follow that path roughly in historical order: what the naked eye reveals, how the geocentric model explained it, why that model was eventually replaced, and finally how we can try to rebuild Mars's orbit ourselves using nothing but angles measured from Earth.
+
+## 1. What the naked eye reveals
+
+The remarkable thing is that early humans worked out much of this without telescopes, cameras or any sophisticated instruments. They had only their eyes, patience, and the ability to recognise patterns.
+
+### Clue 1: motion is periodic
+
+The first and simplest observation is that the sky moves, and that the motion repeats. The Sun rises and sets, the Moon goes through its phases, and the same constellations come back with the seasons. Cycles like these are the starting point of every early model of the sky, including the geocentric one.
+
+### Clue 2: not everything moves the same way
+
+Imagine observing the night sky every clear night for several years. You would notice something interesting:
+
+- Most stars keep their positions relative to one another.
+- Constellations keep their recognisable shapes.
+- But a few bright objects slowly move against the background of stars.
+
+Those few wanderers are the planets (the word comes from the Greek *planētēs*, "wanderer"). This gives us the first classification of objects in the sky: **fixed stars**, which move together as one rigid pattern, and **planets**, which move *relative* to that pattern.
+
+Watch a planet long enough and things get stranger. Mars mostly drifts eastward against the stars, but every couple of years it slows down, stops, moves backwards (westward) for a few weeks, stops again and resumes its eastward motion. This is **retrograde motion**, and explaining it is the central puzzle of planetary astronomy.
+
+## 2. Our data: JPL instead of Tycho
+
+Kepler had Tycho Brahe's naked-eye measurements of Mars, which were extraordinarily precise for their time. We don't have Tycho's notebooks at hand, but we have something easier to use: NASA JPL's **Horizons** ephemeris system, which can produce the position of Mars as seen from Earth on any date.
+
+We'll treat Horizons as a stand-in for a very good observer, and only use the kind of quantities such an observer could actually measure. That leaves us with a few questions to settle as we go:
+
+- **Is Mars enough?** Kepler built his laws mainly from Mars, and for good reason: its orbit is noticeably eccentric and it shows strong retrograde loops. We'll start with it too.
+- **How much data is enough?** Retrograde loops happen around opposition, about every 26 months, so we need several years of observations to see several of them.
+- **Which quantities should we request?** Only angles on the sky (ecliptic longitude and latitude) and times. Never distances or heliocentric coordinates (see section 5).
+
+## 3. The geocentric view: epicycles
+
+The geocentric model puts Earth at the centre. To produce retrograde motion with circles alone, it gives each planet two circular motions:
+
+- A large circle around Earth, the **deferent**, with radius $R$, angular speed $\omega$ and phase $\phi$.
+- A small circle, the **epicycle**, with radius $r$, angular speed $\nu$ and phase $\psi$. Its centre rides along the deferent.
+
+<EpicycleDiagram caption="The epicycle's centre moves around Earth on the deferent while Mars moves around the epicycle. We only see the direction of the dashed line of sight: the longitude λ." />
+
+The angle of the epicycle's centre on the deferent at time $t$ is $\omega t+\phi$; the angle of Mars on the epicycle is $\nu t+\psi$, measured from the same reference direction. Both circles turn counter-clockwise (eastward).
+
+Adding the two motions gives the position of Mars relative to Earth:
+
+$$
+x(t)=R\cos(\omega t+\phi)+r\cos(\nu t+\psi)
+$$
+
+$$
+y(t)=R\sin(\omega t+\phi)+r\sin(\nu t+\psi)
+$$
+
+### From position to what we actually observe
+
+Our observation is not $x(t)$ or $y(t)$. Nobody can measure the distance to Mars by looking at it. What we observe is the **direction** in which we see Mars: its ecliptic longitude $\lambda$, an angle measured eastward from a fixed reference direction among the stars, the **vernal equinox** (♈︎).
+
+Put Earth at the origin and Mars at $P=(x,y)$. Then we have a right triangle with horizontal side $x$, vertical side $y$, hypotenuse $\rho$ (the Earth–Mars distance), and angle $\lambda$ from the positive $x$-axis.
+
+<LongitudeDiagram variant="triangle" caption="The same angle λ from two points of view. From above (a), λ is the angle around Earth, within the ecliptic plane, from the direction of ♈︎ to the line of sight to Mars. From Earth (b), the circle of directions in (a) is the ecliptic on the sky: going around the circle in (a) is going along the strip in (b). We can measure λ; we never see ρ." />
+
+Panel (a) is a view nobody on Earth ever has. What an observer actually records is panel (b): Mars as a point of light against the background stars. Its position along the ecliptic, the band of sky the Sun travels through over the year, is the angle $\lambda$ from the view from above.
+
+> [!note] Why we can treat Earth as a point
+> Earth's size is negligible compared with the distance to Mars. Earth's radius is about 6,400 km, while Mars is never closer than about 56 million km. Moving from Earth's centre to its surface changes Mars's direction by at most about 20″ (arcseconds). Tycho's best measurements were good to about 1–2′ (arcminutes), several times coarser. So we treat Earth as a single point, and the diagram is drawn that way.
+>
+> With JPL Horizons we can remove this effect entirely by requesting **geocentric** coordinates: the observer at Earth's centre, site code `500@399`.
+
+> [!info] What about the horizon?
+> The horizon decides **when** we can see Mars, not **where** it is among the stars. Altitude and azimuth (height above the horizon and compass direction) change minute by minute as Earth spins, and they depend on where you stand. Astronomers convert them into coordinates fixed to the stars, ecliptic longitude $\lambda$ and latitude $\beta$, so every observer on Earth measures the same $\lambda$ on the same night.
+>
+> The horizon still matters in two practical ways:
+>
+> - **Gaps in the data.** Mars can't be observed in daylight, or for a few months around conjunction, when it is behind the Sun. Real datasets have holes, and our fitting must cope with uneven sampling.
+> - **Atmospheric refraction** bends light near the horizon. Tycho corrected his measurements for it; geocentric JPL values don't include it.
+
+From basic trigonometry:
+
+$$
+\tan\lambda=\frac{y}{x}
+\quad\Longrightarrow\quad
+\lambda=\tan^{-1}\!\left(\frac{y}{x}\right)
+$$
+
+There's a catch, though. Consider the two points $P_1=(1,1)$ and $P_2=(-1,-1)$. For both, $y/x=1$, so the ordinary arctangent returns $\tan^{-1}(1)=45^\circ$ for each. But geometrically, $P_1$ is at $45^\circ$ and $P_2$ is at $225^\circ$ (or $-135^\circ$). They point in completely different directions!
+
+The two-argument function $\operatorname{atan2}(y,x)$ fixes this by looking at the signs of both coordinates: it returns $45^\circ$ for $P_1$ and $-135^\circ$ for $P_2$.
+
+So the longitude predicted by the epicycle model is
+
+$$
+\boxed{
+\hat{\lambda}(t)=\operatorname{atan2}\big(
+R\sin(\omega t+\phi)+r\sin(\nu t+\psi),\;
+R\cos(\omega t+\phi)+r\cos(\nu t+\psi)
+\big)
+}
+$$
+
+This step turns a geometric model into an *observable prediction*, something we can compare with data. We'll use exactly the same step later for the heliocentric model.
+
+### Retrograde motion from two forward circles
+
+Differentiating $\lambda=\operatorname{atan2}(y,x)$ gives the apparent angular velocity:
+
+$$
+\dot{\lambda}(t)=\frac{x(t)\,\dot{y}(t)-y(t)\,\dot{x}(t)}{x(t)^2+y(t)^2}
+$$
+
+The sign of $\dot\lambda$ tells us what an observer sees:
+
+- $\dot\lambda>0$: Mars moves eastward (normal, *prograde* motion).
+- $\dot\lambda<0$: Mars moves westward (*retrograde* motion).
+- $\dot\lambda=0$: Mars is at a *stationary point*, where it turns around.
+
+Notice that neither circle ever reverses direction. Retrograde motion appears simply because two forward circular motions are added together: when Mars is on the inner side of its epicycle, the epicycle's motion points opposite to the deferent's and can outrun it. That is what made the epicycle model so convincing.
+
+## 4. Why heliocentrism won
+
+If the geocentric model fits the observations, why was it abandoned? This question gets to the heart of how scientific theories are replaced.
+
+The geocentric model was not dropped because it couldn't fit the data. Ptolemy's version, with deferents, epicycles and equants, predicted planetary positions remarkably well. It was dropped because fitting observations needed more and more mathematical machinery, while the heliocentric model explained several *independent* phenomena with one arrangement.
+
+It helps to separate two things a model can do:
+
+- **Predictive adequacy:** can it predict where a planet will appear in the sky?
+- **Physical explanation:** does it explain *why* planets move as they do, and does it account for other observable phenomena?
+
+With that distinction in mind, here is what challenged geocentrism.
+
+### Retrograde motion was not the problem
+
+As we just saw, epicycles reproduce retrograde motion. Copernicus explained it differently: Earth moves faster than Mars in its orbit and periodically overtakes it, so Mars appears to slip backwards, the way a slower car seems to move backwards when you pass it on the motorway. Both models reproduce the observed angles, so retrograde motion alone did not disprove geocentrism.
+
+### The phases of Venus (1610)
+
+This was one of the decisive observations. Galileo pointed a telescope at Venus and saw it go through a complete sequence of phases: crescent, half, gibbous and nearly full.
+
+In the traditional Ptolemaic arrangement, Venus always stays between Earth and the Sun, with its epicycle tied to the Earth–Sun direction. Such a Venus can never appear nearly full. The observations showed that Venus goes around the Sun.
+
+This ruled out the traditional Ptolemaic arrangement, though not every possible geocentric model. A modified geocentric model in which Venus orbits the Sun could still fit.
+
+### The moons of Jupiter (1610)
+
+Galileo also discovered four moons orbiting Jupiter: a miniature planetary system with Jupiter at the centre and moons that clearly did not revolve around Earth.
+
+This didn't directly disprove geocentrism, but it weakened one of its underlying assumptions: that Earth is the one centre of all celestial motion.
+
+### Changing brightness and size of the planets
+
+Mars's brightness and apparent size change considerably over its cycle. It is largest and brightest around opposition.
+
+The heliocentric explanation is simple. Earth and Mars orbit the Sun at different distances and speeds, so their separation changes all the time. When Earth overtakes Mars they are close. When they are on opposite sides of the Sun they are far apart.
+
+A geocentric model can reproduce this with suitable epicycle sizes, but the heliocentric model ties brightness, size and retrograde motion together with one geometry. Retrograde motion and maximum brightness happen at the same time *because* both happen when Earth overtakes Mars.
+
+### Stellar parallax: the missing evidence
+
+For centuries this was actually an argument *against* heliocentrism.
+
+If Earth moves around the Sun, nearby stars should shift slightly against distant ones over the year. Observe a nearby star in January and again in July: Earth is on opposite sides of its orbit, so the viewing direction changes. This is **annual stellar parallax**.
+
+Ancient and medieval astronomers couldn't detect it, which left two options:
+
+1. Earth does not move.
+2. The stars are so far away that the shift is too small to measure.
+
+The second turned out to be correct. Friedrich Bessel measured the parallax of 61 Cygni in 1838, giving direct observational evidence of Earth's orbital motion.
+
+### Aberration of starlight (1728)
+
+James Bradley found another effect: **stellar aberration**. The apparent direction of a star shifts slightly over the year because light travels at a finite speed while Earth moves through space.
+
+Think of walking in the rain. Even if rain falls straight down, it seems to come at an angle when you're moving. Starlight behaves the same way. The yearly pattern of aberration was further evidence that Earth moves, and particularly strong evidence because it is a completely different consequence from parallax.
+
+### Kepler's ellipses: a mathematical breakthrough
+
+Ptolemy combined circles, and so did Copernicus. Copernicus kept circular orbits and therefore still needed epicycles.
+
+Kepler, working with Tycho's exceptionally accurate observations of Mars, found that orbits are ellipses, and stated the three laws listed at the top of this post. Instead of stacking circles to fit the data, he found a few simple mathematical relationships that govern planetary motion.
+
+### Newton: the physical explanation
+
+Kepler described *how* planets move. Newton explained *why*. With his laws of motion and universal gravitation,
+
+$$
+F=G\frac{Mm}{r^2},
+$$
+
+Newton showed that planets must follow (approximately) elliptical orbits around the Sun. The same law explains the Moon's orbit, the moons of Jupiter and Saturn, comets, tides and the planets' periods. The Sun was no longer just a convenient reference point; it was a massive body that the planets orbit.
+
+### The historical progression
+
+Heliocentrism did not win through one observation. It took centuries:
+
+| Period      | Who          | Development                                           |
+| ----------- | ------------ | ----------------------------------------------------- |
+| Antiquity   | Ptolemy      | Predicts planetary positions with epicycles           |
+| 1543        | Copernicus   | Proposes that Earth and the planets orbit the Sun     |
+| 1570s–1600s | Tycho Brahe  | Makes highly accurate planetary observations          |
+| 1609–1619   | Kepler       | Discovers elliptical orbits and the orbital laws      |
+| 1610        | Galileo      | Observes the phases of Venus and the moons of Jupiter |
+| 1687        | Newton       | Provides the gravitational explanation                |
+| 1728        | Bradley      | Discovers stellar aberration                          |
+| 1838        | Bessel       | Measures stellar parallax                             |
+
+One complication: Tycho Brahe proposed a hybrid model in which the Sun and Moon orbit Earth, while the other planets orbit the Sun. It explains the phases of Venus and most planetary observations while keeping Earth still. So even Galileo's observations did not eliminate every geocentric arrangement.
+
+### The deeper lesson: fitting data is not enough
+
+Suppose our data are the observed longitudes of a planet over time:
+
+$$
+D=\{(t_i,\lambda_i)\}_{i=1}^{N}
+$$
+
+and we have two models, $M_G$ (geocentric) and $M_H$ (heliocentric). Both can be tuned to predict nearly the same longitudes:
+
+$$
+P(D\mid M_G)\approx P(D\mid M_H)
+$$
+
+If we only judge them on angular positions, we can't tell them apart. Now bring in more observations, such as the phases of Venus, Jupiter's moons, stellar aberration, stellar parallax and the planets' periods, and require the model to explain the mechanism behind each:
+
+| Criterion                | Traditional Ptolemaic model           | Heliocentric model     |
+| ------------------------ | ------------------------------------- | ---------------------- |
+| Retrograde motion        | Yes                                   | Yes                    |
+| Planetary longitude      | Yes                                   | Yes                    |
+| Full phases of Venus     | No                                    | Yes                    |
+| Jupiter's moons          | Hard to reconcile with its assumptions | Yes                    |
+| Stellar parallax         | Not naturally explained               | Yes                    |
+| Stellar aberration       | Not naturally explained               | Yes                    |
+| Kepler's orbital laws    | Needs additional constructions        | Natural description    |
+| Newtonian gravity        | No unified explanation                | Unified explanation    |
+
+One final subtlety: a flexible enough Earth-centred coordinate system can describe the same observations as a Sun-centred one. Even today we compute planetary positions in Earth-centred coordinates. What changed was not whether the universe *can* be described from Earth, but our understanding of what is physically moving.
+
+- A **coordinate system** tells us how to describe positions.
+- A **physical model** tells us what is actually moving, why it moves, and what other phenomena should follow.
+
+That's why heliocentrism became more than another way of drawing epicycles: it became part of a much larger physical theory. It also raises a question I want to come back to: if two models give equivalent predictions, what makes one a *better* model? That leads straight to model selection, Occam's razor and Bayesian inference.
+
+## 5. Rebuilding Mars's orbit from angles alone
+
+Now for our own experiment. The goal is a historical reconstruction: infer Mars's heliocentric orbit using only angular observations from Earth, the same kind of information Kepler had.
+
+To keep it honest, one strict rule:
+
+> We never use Mars's heliocentric coordinates, its distance, or JPL's orbital elements at any stage of fitting. JPL is only a source of observations that an astronomer could have collected from Earth.
+
+Kepler didn't have modern ephemerides, and he didn't solve the optimisation problem below. But the problem captures the essential astronomical reasoning.
+
+### Step 1: what we're allowed to use
+
+Our dataset is
+
+$$
+D=\{t_k,\lambda_k,\beta_k\}_{k=1}^{N}
+$$
+
+where $t_k$ is the observation time, $\lambda_k$ the observed ecliptic longitude of Mars and $\beta_k$ its ecliptic latitude.
+
+We also need Earth's orbit as a reference, because we observe from a moving platform. For a first experiment, assume Earth moves on a circle:
+
+$$
+\mathbf r_E(t)=
+a_E
+\begin{bmatrix}
+\cos(n_Et+\phi_E)\\
+\sin(n_Et+\phi_E)
+\end{bmatrix}
+$$
+
+This is an explicit assumption, not something extracted from Mars's observations. We can relax it later.
+
+### Step 2: the unknowns
+
+A full three-dimensional orbit is described by six orbital elements: semi-major axis $a$, eccentricity $e$, inclination $i$, longitude of the ascending node $\Omega$, argument of perihelion $\omega$, and a phase, such as the mean anomaly $M_0$ at a reference epoch $t_0$.
+
+To start simple, assume Mars's orbit lies in the same plane as Earth's and fix the epoch $t_0$. Then only four unknowns remain:
+
+$$
+\theta=(a,e,\omega,M_0)
+$$
+
+We'll bring in $i$ and $\Omega$ later, when we use the latitude observations.
+
+(Note that $\omega$ here is the argument of perihelion, not the deferent speed from the epicycle model.)
+
+### Step 3: predict Mars's position with Kepler's equation
+
+For a candidate $\theta$, compute the mean motion and mean anomaly:
+
+$$
+n=\sqrt{\frac{\mu}{a^3}},\qquad M(t)=M_0+n(t-t_0)
+$$
+
+Solve Kepler's equation for the eccentric anomaly $E$ numerically (it has no closed-form solution):
+
+$$
+M=E-e\sin E
+$$
+
+Then compute the position within Mars's orbital plane, with the Sun at the origin:
+
+$$
+x'=a(\cos E-e),\qquad y'=a\sqrt{1-e^2}\,\sin E
+$$
+
+and rotate it by the argument of perihelion:
+
+$$
+\mathbf r_M(t)=
+R(\omega)
+\begin{bmatrix}
+x'\\y'
+\end{bmatrix},
+\qquad
+R(\omega)=
+\begin{bmatrix}
+\cos\omega&-\sin\omega\\
+\sin\omega&\cos\omega
+\end{bmatrix}
+$$
+
+This gives a predicted heliocentric position generated entirely from the candidate parameters.
+
+### Step 4: turn it into what an observer would see
+
+Subtract Earth's position to get the vector from Earth to Mars:
+
+$$
+\mathbf d(t)=\mathbf r_M(t)-\mathbf r_E(t)
+$$
+
+and, exactly as in the epicycle model, convert it to angles:
+
+$$
+\boxed{
+\lambda^{pred}(t)=\operatorname{atan2}(d_y,d_x)
+}
+\qquad
+\beta^{pred}(t)=\operatorname{atan2}\!\left(d_z,\sqrt{d_x^2+d_y^2}\right)
+$$
+
+We generate an orbit, simulate what an Earth-based observer would see, and compare that with the real observations. We never need Mars's distance.
+
+### Step 5: fit the parameters
+
+Minimise the mismatch between observed and predicted angles:
+
+$$
+J(\theta)=
+\sum_{k=1}^{N}
+\left[
+w_\lambda\left(\lambda_k^{obs}-\lambda_k^{pred}\right)^2
++
+w_\beta\left(\beta_k^{obs}-\beta_k^{pred}\right)^2
+\right]
+$$
+
+Longitude differences must be wrapped around the circle: the difference between $359^\circ$ and $1^\circ$ is $2^\circ$, not $358^\circ$. A safe way to compute it is
+
+$$
+\Delta\lambda=\operatorname{atan2}\big(\sin(\lambda^{obs}-\lambda^{pred}),\;\cos(\lambda^{obs}-\lambda^{pred})\big)
+$$
+
+We can use nonlinear least squares, starting with $e=0$ (circular orbit), then allowing $0<e<1$ (ellipse), and trying several initial guesses for $a$, $\omega$ and $M_0$. When comparing models we should look at the pattern of residuals over time, not just the total error.
+
+### A subtlety: angles don't fix the scale
+
+If we only observe angles, absolute distances are invisible. Multiply every heliocentric position by the same constant and every predicted angle stays the same.
+
+So we need a scale convention, for example
+
+$$
+a_E=1\ \text{AU},
+$$
+
+and estimate Mars's semi-major axis relative to Earth's. Alternatively, Kepler's third law gives the relative size from the periods, which *are* observable:
+
+$$
+\frac{a_M}{a_E}=\left(\frac{P_M}{P_E}\right)^{2/3}
+$$
+
+assuming both planets orbit the same dominant central mass. It's a nice example of observations and physical laws complementing each other.
+
+### The experimental plan
+
+We'll build four models, each adding one idea:
+
+| Model | Earth    | Mars                              | Purpose                  |
+| ----- | -------- | --------------------------------- | ------------------------ |
+| A     | Circular | Circle, uniform motion            | Baseline                 |
+| B     | Circular | Ellipse, uniform angular motion   | Test eccentric geometry  |
+| C     | Circular | Ellipse, equal areas              | Test Kepler's second law |
+| D     | Circular | Full inclined ellipse             | Explain observed latitude |
+
+The key questions:
+
+- Does model B fit better than model A?
+- Does model C improve on B?
+- Does the improvement hold up across several oppositions and years?
+
+If it does, the ellipse and the equal-areas law are genuinely supported by the observations, and not just artefacts of fitting a more flexible model.
+
+Historically, Kepler's discovery wasn't simply that "an ellipse fits better than a circle". He first worked out the geometry between the Sun and Mars, then studied how Mars's orbital speed changes, and only then arrived at the ellipse and the area law.
+
+## What's next
+
+The next step is to get the actual observations: an observer table from JPL Horizons with times, ecliptic longitudes and latitudes of Mars as seen from Earth. With that in hand, we'll write the forward model and fit the circular hypothesis (model A) first, without introducing the ellipse too early.

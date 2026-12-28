@@ -1,0 +1,147 @@
+/*
+ * Reading style, modelled on fosscomics.com: Roboto Mono at 15px / 1.5,
+ * dark slate text, quiet headings with generous space above them, and links
+ * marked by a soft 2px bottom border instead of an underline.
+ *
+ * TO REVERT: delete the `@import "./reading-style.css";` line in global.css,
+ * the "Roboto Mono" entry in astro.config.ts, and the second <Font> tag in
+ * src/layouts/Layout.astro (each is marked "Reading style").
+ */
+
+/* Site-wide font. A later @theme block overrides the one in theme.css. */
+@theme inline {
+  --font-app: var(--font-roboto-mono);
+}
+
+:root:not([data-theme="dark"]) {
+  --foreground: #232333;
+  --reading-link-border: #bcc9fc;
+}
+
+[data-theme="dark"] {
+  --reading-link-border: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+/* ---- Post title ---- */
+#main-content > h1 {
+  color: var(--foreground);
+  font-size: 1.6rem; /* ≈ 25.6px */
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+/* ---- Post body ---- */
+.app-prose {
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.5;
+  color: var(--foreground);
+
+  p {
+    margin-block: 1em;
+  }
+
+  /* Headings: same size family as the text, separated by space, not size. */
+  h2,
+  h3,
+  h4 {
+    color: var(--foreground);
+    font-weight: 700;
+    font-style: normal;
+    line-height: 1.3;
+  }
+
+  h2 {
+    font-size: 1.35em; /* ≈ 20px */
+    margin-block: 3em 0.75em;
+  }
+
+  h3 {
+    font-size: 1.2em; /* 18px */
+    margin-block: 3em 0.75em;
+  }
+
+  h4 {
+    font-size: 1em;
+    margin-block: 2em 0.5em;
+  }
+
+  /* Links: no underline, soft border underneath. */
+  a {
+    text-decoration: none;
+    border-bottom: 2px solid var(--reading-link-border);
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Heading anchor links and links wrapping images get no border. */
+  :is(h1, h2, h3, h4, h5, h6) a,
+  a:has(img) {
+    border-bottom: none;
+  }
+
+  ul,
+  ol {
+    margin-block: 1em;
+    padding-inline-start: 1.25em;
+  }
+
+  li {
+    margin-block: 0.25em;
+  }
+
+  li > p {
+    margin-block: 0.5em;
+  }
+
+  strong {
+    color: var(--foreground);
+    font-weight: 700;
+  }
+
+  /* Tables: no vertical or outer borders, thin rules between rows only. */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 0; /* spacing comes from the theme's .table-wrapper */
+    font-size: 1em;
+  }
+
+  :is(th, td) {
+    border: none;
+    padding: 0.75em 1.5em 0.75em 0;
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+
+  th {
+    font-weight: 700;
+  }
+
+  thead,
+  tbody tr {
+    border-bottom: none;
+  }
+
+  thead tr,
+  tbody tr:not(:last-child) {
+    border-bottom: 1px solid var(--reading-table-rule);
+  }
+}
+
+:root:not([data-theme="dark"]) {
+  --reading-table-rule: #e5e7eb;
+}
+
+[data-theme="dark"] {
+  --reading-table-rule: color-mix(in oklab, var(--foreground) 15%, transparent);
+}

@@ -1,0 +1,385 @@
+---
+/**
+ * Plot of the Bernoulli likelihood L(θ | D) = θ^heads (1 − θ)^tails.
+ *
+ * Rendered as static SVG at build time (works without JavaScript and follows
+ * the light/dark theme). With `interactive` (default), a small script adds
+ * sliders for the data and a hover readout.
+ *
+ * Usage in MDX:
+ *   import LikelihoodPlot from "@/components/LikelihoodPlot.astro";
+ *   <LikelihoodPlot heads={4} tails={1} />
+ */
+import {
+  PLOT,
+  X_TICKS,
+  buildPlot,
+  mleLabel,
+  xScale,
+} from "@/utils/likelihoodPlot";
+
+type Props = {
+  heads?: number;
+  tails?: number;
+  interactive?: boolean;
+  max?: number;
+  caption?: string;
+};
+
+const {
+  heads = 4,
+  tails = 1,
+  interactive = true,
+  max = 20,
+  caption,
+} = Astro.props;
+
+const { curve, area, yTicks, mle } = buildPlot(heads, tails);
+const plotBottom = PLOT.height - PLOT.margin.bottom;
+const plotRight = PLOT.width - PLOT.margin.right;
+const mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
+---
+
+<likelihood-plot
+  class="not-prose likelihood-plot"
+  data-heads={heads}
+  data-tails={tails}
+>
+  <figure>
+    <svg
+      viewBox={`0 0 ${PLOT.width} ${PLOT.height}`}
+      role="img"
+      aria-label={`Likelihood of theta for ${heads} heads and ${tails} tails. ${mleText}.`}
+      data-svg
+    >
+      <g class="grid" data-yticks>
+        {
+          yTicks.map(t => (
+            <g>
+              <line x1={PLOT.margin.left} x2={plotRight} y1={t.y} y2={t.y} />
+              <text x={PLOT.margin.left - 8} y={t.y} class="ylabel">
+                {t.label}
+              </text>
+            </g>
+          ))
+        }
+      </g>
+      <g class="xaxis">
+        <line
+          x1={PLOT.margin.left}
+          x2={plotRight}
+          y1={plotBottom}
+          y2={plotBottom}
+          class="axis"
+        />
+        {
+          X_TICKS.map(t => (
+            <text x={xScale(t)} y={plotBottom + 18} class="xlabel">
+              {t}
+            </text>
+          ))
+        }
+        <text x={(PLOT.margin.left + plotRight) / 2} y={PLOT.height - 4} class="xlabel title">
+          θ (probability of heads)
+        </text>
+      </g>
+      <text
+        class="ylabel title"
+        transform={`translate(16 ${(PLOT.margin.top + plotBottom) / 2}) rotate(-90)`}
+      >
+        L(θ | D)
+      </text>
+
+      <path d={area} class="area" data-area />
+      <path d={curve} class="curve" data-curve />
+
+      <g class="mle" data-mle style={mle ? undefined : "display:none"}>
+        <line
+          x1={mle?.x ?? 0}
+          x2={mle?.x ?? 0}
+          y1={mle?.y ?? 0}
+          y2={plotBottom}
+          data-mle-line
+        />
+        <circle cx={mle?.x ?? 0} cy={mle?.y ?? 0} r="5" data-mle-dot />
+      </g>
+
+      <g class="hover" data-hover style="display:none">
+        <line y1={PLOT.margin.top} y2={plotBottom} data-hover-line />
+        <circle r="4" data-hover-dot />
+      </g>
+    </svg>
+
+    <figcaption>
+      <span data-readout aria-live="polite">{mleText}</span>
+      {caption && <span class="caption">{caption}</span>}
+    </figcaption>
+
+    {
+      interactive && (
+        <div class="controls" data-controls hidden>
+          <label>
+            Heads <output data-heads-out>{heads}</output>
+            <input type="range" min="0" max={max} step="1" value={heads} data-heads-input />
+          </label>
+          <label>
+            Tails <output data-tails-out>{tails}</output>
+            <input type="range" min="0" max={max} step="1" value={tails} data-tails-input />
+          </label>
+        </div>
+      )
+    }
+  </figure>
+</likelihood-plot>
+
+<script>
+  import {
+    buildPlot,
+    formatValue,
+    likelihood,
+    mleLabel,
+    PLOT,
+    thetaFromX,
+    xScale,
+    yScale,
+  } from "@/utils/likelihoodPlot";
+
+  class LikelihoodPlotElement extends HTMLElement {
+    heads = 0;
+    tails = 0;
+    yMax = 1;
+    mleText = "";
+
+    connectedCallback() {
+      this.heads = Number(this.dataset.heads);
+      this.tails = Number(this.dataset.tails);
+      this.yMax = buildPlot(this.heads, this.tails).yMax;
+      this.mleText = this.$("[data-readout]").textContent ?? "";
+
+      const controls = this.querySelector<HTMLElement>("[data-controls]");
+      if (controls) {
+        controls.hidden = false;
+        this.$<HTMLInputElement>("[data-heads-input]").addEventListener("input", e => {
+          this.heads = Number((e.target as HTMLInputElement).value);
+          this.update();
+        });
+        this.$<HTMLInputElement>("[data-tails-input]").addEventListener("input", e => {
+          this.tails = Number((e.target as HTMLInputElement).value);
+          this.update();
+        });
+      }
+
+      const svg = this.$<SVGSVGElement>("[data-svg]");
+      svg.addEventListener("pointermove", e => this.hover(svg, e));
+      svg.addEventListener("pointerleave", () => this.unhover());
+    }
+
+    $<T extends Element = HTMLElement>(selector: string) {
+      return this.querySelector(selector) as T;
+    }
+
+    update() {
+      const { curve, area, yTicks, yMax, mle } = buildPlot(this.heads, this.tails);
+      this.yMax = yMax;
+      this.$("[data-heads-out]").textContent = String(this.heads);
+      this.$("[data-tails-out]").textContent = String(this.tails);
+      this.$("[data-curve]").setAttribute("d", curve);
+      this.$("[data-area]").setAttribute("d", area);
+
+      // Tick count varies with the data, so rebuild the tick groups.
+      const ticks = this.$("[data-yticks]");
+      const template = ticks.querySelector("g")!;
+      ticks.replaceChildren(
+        ...yTicks.map(t => {
+          const g = template.cloneNode(true) as SVGGElement;
+          const y = String(t.y);
+          const line = g.querySelector("line")!;
+          const text = g.querySelector("text")!;
+          line.setAttribute("x1", String(PLOT.margin.left));
+          line.setAttribute("x2", String(PLOT.width - PLOT.margin.right));
+          line.setAttribute("y1", y);
+          line.setAttribute("y2", y);
+          text.setAttribute("y", y);
+          text.textContent = t.label;
+          return g;
+        })
+      );
+
+      const mleGroup = this.$<SVGGElement>("[data-mle]");
+      if (mle) {
+        mleGroup.style.display = "";
+        const line = this.$("[data-mle-line]");
+        line.setAttribute("x1", String(mle.x));
+        line.setAttribute("x2", String(mle.x));
+        line.setAttribute("y1", String(mle.y));
+        const dot = this.$("[data-mle-dot]");
+        dot.setAttribute("cx", String(mle.x));
+        dot.setAttribute("cy", String(mle.y));
+      } else {
+        mleGroup.style.display = "none";
+      }
+      this.mleText = mleLabel(mle?.theta ?? null, mle?.value ?? 0);
+      this.$("[data-readout]").textContent = this.mleText;
+      this.$("[data-svg]").setAttribute(
+        "aria-label",
+        `Likelihood of theta for ${this.heads} heads and ${this.tails} tails. ${this.mleText}.`
+      );
+    }
+
+    hover(svg: SVGSVGElement, e: PointerEvent) {
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+      const theta = thetaFromX(pt.x);
+      const value = likelihood(theta, this.heads, this.tails);
+      const x = String(xScale(theta));
+      const y = String(yScale(value, this.yMax));
+
+      const group = this.$<SVGGElement>("[data-hover]");
+      group.style.display = "";
+      const line = this.$("[data-hover-line]");
+      line.setAttribute("x1", x);
+      line.setAttribute("x2", x);
+      const dot = this.$("[data-hover-dot]");
+      dot.setAttribute("cx", x);
+      dot.setAttribute("cy", y);
+      this.$("[data-readout]").textContent =
+        `θ = ${theta.toFixed(2)}, L(θ) = ${formatValue(value)}`;
+    }
+
+    unhover() {
+      this.$<SVGGElement>("[data-hover]").style.display = "none";
+      this.$("[data-readout]").textContent = this.mleText;
+    }
+  }
+
+  if (!customElements.get("likelihood-plot")) {
+    customElements.define("likelihood-plot", LikelihoodPlotElement);
+  }
+</script>
+
+<style>
+  .likelihood-plot {
+    display: block;
+    margin-block: 1.75rem;
+  }
+
+  figure {
+    margin: 0;
+    color: var(--foreground);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    touch-action: pan-y;
+    font-size: 13px;
+  }
+
+  .grid line {
+    stroke: var(--muted);
+  }
+
+  .axis {
+    stroke: var(--muted-foreground);
+  }
+
+  text {
+    fill: var(--muted-foreground);
+  }
+
+  .xlabel {
+    text-anchor: middle;
+    dominant-baseline: hanging;
+  }
+
+  .ylabel {
+    text-anchor: end;
+    dominant-baseline: middle;
+  }
+
+  .title {
+    fill: var(--foreground);
+    text-anchor: middle;
+  }
+
+  .xlabel.title {
+    dominant-baseline: auto;
+  }
+
+  .curve {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+
+  .area {
+    fill: var(--accent);
+    opacity: 0.1;
+  }
+
+  .mle line {
+    stroke: var(--accent);
+    stroke-dasharray: 4 4;
+  }
+
+  .mle circle {
+    fill: var(--accent);
+  }
+
+  .hover line {
+    stroke: var(--muted-foreground);
+    stroke-dasharray: 2 3;
+  }
+
+  .hover circle {
+    fill: var(--background);
+    stroke: var(--foreground);
+    stroke-width: 2;
+  }
+
+  figcaption {
+    margin-top: 0.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+
+  figcaption .caption {
+    display: block;
+    margin-top: 0.25rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 2rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  output {
+    min-width: 2ch;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  input[type="range"] {
+    width: 10rem;
+    accent-color: var(--accent);
+  }
+</style>

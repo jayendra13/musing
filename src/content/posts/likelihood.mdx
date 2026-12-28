@@ -1,0 +1,119 @@
+---
+author: Jayendra Parmar
+pubDatetime: 2026-11-20T10:00:00Z
+title: Understanding the Likelihood
+slug: likelihood
+featured: true
+draft: false
+tags:
+  - likelihood
+  - statistics
+description: "Probability and likelihood share the same formula but answer opposite questions. A coin-toss example, with an interactive plot, shows how likelihood ranks parameter values given the data."
+---
+
+import LikelihoodPlot from "@/components/LikelihoodPlot.astro";
+
+The distinction between probability and likelihood is subtle because they use almost exactly the same mathematical expression, but they answer different questions.
+
+Let's build the intuition first.
+
+### Start with a simple example: Tossing a coin
+Imagine you have a coin, but you don't know whether it is fair.
+
+Let:
+$$\theta=P(\text{Heads})$$
+
+Here, $\theta$ is an unknown parameter.
+
+Suppose we have two possible hypotheses:
+- Hypothesis A: The coin is fair, so $\theta=0.5$.
+- Hypothesis B: The coin is biased, so $\theta=0.8$.
+
+Now let's toss the coin five times and observe:
+$$
+D = \{H,H,H,H,T\}
+$$
+
+We have observed four heads and one tail.
+
+Now we can ask two different questions.
+
+### 1. Probability: Assume the model, predict the observations
+
+Suppose I tell you that the coin has an 80% probability of landing heads.
+
+In other words:
+$$\theta=0.8$$
+
+What is the probability of observing four heads and one tail in five tosses?
+
+Assuming independent tosses, the answer is:
+$$
+P(D|\theta=0.8)
+=
+0.8^4 \times 0.2
+
+=0.08192
+$$
+
+We are asking:
+
+Given a particular model or parameter, how probable is the observed data?
+
+This is probability.
+
+<u>**The parameter is known. The observation is uncertain.**</u>
+
+### 2. Likelihood: Assume the observations, evaluate the model
+
+Now let's reverse the problem.
+
+You don't know whether the coin is fair or biased.
+
+But you have observed:
+$$D=\{H,H,H,H,T\}$$
+
+You want to determine which value of $\theta$ better explains the observations.
+
+For any candidate value of $\theta$, we can calculate:
+$$
+L(\theta|D)
+=
+\theta^4(1-\theta)
+$$
+
+This is the likelihood function.
+
+Let's evaluate it for different possible values.
+Candidate θ	| Likelihood
+--- | ---
+0.2	| 0.00128
+0.4	| 0.03456
+0.5	| 0.03125
+0.6	| 0.05184
+**0.8**	| **0.08192**
+0.9	| 0.07290
+
+Notice that the likelihood is highest around $\theta=0.8$.
+
+<LikelihoodPlot heads={4} tails={1} caption="Drag the sliders to change the data; hover the curve to read off values." />
+
+This suggests that a coin with an 80% probability of heads explains our observations better than a fair coin.
+
+Likelihood
+
+<u>**The observation is known. The parameter is uncertain.**</u>
+
+### Probability versus likelihood
+Let's make the distinction explicit.
+
+Q | Probability	| Likelihood
+--- | --- | ---
+What do we know?	| Model parameters	| Observed data
+What is unknown?	| Future or unobserved outcomes	| Model parameters
+What do we calculate?	| Probability of data	| Relative support for parameter values
+Mathematical expression	| $P(D\mid\theta)$	| $L(\theta\mid D)$
+
+Here is something important:
+
+Probability and likelihood use the same mathematical function, but interpret it differently.

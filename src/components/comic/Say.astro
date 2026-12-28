@@ -1,0 +1,19 @@
+---
+/**
+ * One line of dialogue: a character with a speech bubble.
+ * Alice speaks from the left, Bob from the right.
+ *
+ *   <Say who="alice" mood="puzzled">Aren't these the same?</Say>
+ */
+import Avatar, { type Mood, type Who } from "./Avatar.astro";
+
+type Props = { who: Who; mood?: Mood };
+
+const { who, mood } = Astro.props;
+const side = who === "alice" ? "left" : "right";
+---
+
+<div class={`say say-${side}`}>
+  <Avatar {who} {mood} flip={side === "right"} />
+  <div class="bubble"><slot /></div>
+</div>

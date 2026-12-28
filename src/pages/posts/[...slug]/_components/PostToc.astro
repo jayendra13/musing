@@ -143,13 +143,6 @@ const items = buildTocTree(headings);
     overflow-wrap: anywhere;
     transition: color 0.2s ease;
   }
-  :is(.toc-side, .toc-popover) nav a::before {
-    content: "#";
-    content: "#" / "";
-    position: absolute;
-    inset-inline-start: -0.75rem;
-    opacity: 0.6;
-  }
   [data-toc-nav] a:hover,
   [data-toc-nav] a[aria-current="true"] {
     color: var(--color-accent);
@@ -157,6 +150,10 @@ const items = buildTocTree(headings);
   [data-toc-nav] a[aria-current="true"] {
     text-decoration: underline dashed;
     text-underline-offset: 4px;
+  }
+  /* Inline math in headings (see rehypeHeadingMath); KaTeX defaults to 1.21em. */
+  [data-toc-nav] .katex {
+    font-size: 1.05em;
   }
   .toc-label {
     flex-shrink: 0;

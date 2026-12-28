@@ -9,6 +9,8 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import rehypeCallouts from "rehype-callouts";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import {
   transformerNotationDiff,
   transformerNotationHighlight,
@@ -16,6 +18,7 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
+import { rehypeHeadingMath } from "./src/utils/rehypeHeadingMath";
 import {
   inlineTocDeprecation,
   rehypeInlineToc,
@@ -24,6 +27,8 @@ import config from "./astro-paper.config";
 
 export default defineConfig({
   site: config.site.url,
+  // Served from https://jayendra13.github.io/musing/ (GitHub Pages project site).
+  base: "/musing",
   integrations: [
     mdx(),
     sitemap({
@@ -44,11 +49,14 @@ export default defineConfig({
     // stay in package.json so a customised config importing them still builds,
     // and are removed in v8.
     processor: unified({
+      remarkPlugins: [remarkMath],
       rehypePlugins: [
         rehypeHeadingIds,
+        rehypeHeadingMath,
         rehypeInlineToc,
         rehypeCallouts,
         rehypeTableWrapper,
+        rehypeKatex,
       ],
     }),
     shikiConfig: {
@@ -75,6 +83,24 @@ export default defineConfig({
       weights: [300, 400, 500, 600, 700],
       styles: ["normal", "italic"],
       formats: ["woff", "ttf"],
+    },
+    // Reading style (src/styles/reading-style.css). Remove with that file to revert.
+    {
+      name: "Roboto Mono",
+      cssVariable: "--font-roboto-mono",
+      provider: fontProviders.google(),
+      fallbacks: ["monospace"],
+      weights: [400, 700],
+      styles: ["normal", "italic"],
+    },
+    // Handwritten font for comic speech bubbles (src/components/comic/).
+    {
+      name: "Patrick Hand",
+      cssVariable: "--font-comic",
+      provider: fontProviders.google(),
+      fallbacks: ["cursive"],
+      weights: [400],
+      styles: ["normal"],
     },
   ],
   env: {

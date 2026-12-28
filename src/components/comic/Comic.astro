@@ -1,0 +1,212 @@
+---
+/**
+ * Comic strip layout: square panels, two per row (one on phones).
+ *
+ *   import { Comic, Panel, Caption, Board, Say } from "@/components/comic";
+ *   <Comic>
+ *     <Panel>
+ *       <Caption>Alice opens her textbook.</Caption>
+ *       <Say who="alice" mood="puzzled">Wait, what?</Say>
+ *     </Panel>
+ *   </Comic>
+ */
+type Props = { label?: string };
+
+const { label = "Comic" } = Astro.props;
+---
+
+<div class="comic not-prose" role="group" aria-label={label}>
+  <slot />
+</div>
+
+<style is:global>
+  .comic {
+    /* Open Peeps line colour and fill (see Avatar.astro). */
+    --peep-ink: var(--foreground);
+    --peep-paper: var(--background);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-block: 2rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--foreground);
+  }
+
+  @media (max-width: 40rem) {
+    .comic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---- panel ---- */
+  .comic .panel {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    border: 2.5px solid var(--foreground);
+    border-radius: 3px;
+    background: var(--background);
+    overflow: hidden;
+  }
+
+  .comic .panel-wide {
+    grid-column: 1 / -1;
+    aspect-ratio: 2 / 1;
+  }
+
+  @media (max-width: 40rem) {
+    .comic .panel-wide {
+      aspect-ratio: auto;
+      min-height: 60vw;
+    }
+  }
+
+  /* Captions sit flush against the top (or bottom) edge; everything else
+     shares the remaining height evenly via auto margins. */
+  .comic .panel {
+    gap: 0.6rem;
+    padding-block: 0.75rem;
+  }
+
+  .comic .panel > :not(.caption) {
+    margin: auto 0.75rem;
+  }
+
+  .comic .panel > .caption:first-child {
+    margin-top: -0.75rem;
+  }
+
+  .comic .panel > .caption:last-child:not(:first-child) {
+    margin-bottom: -0.75rem;
+    border-top: 2px solid var(--foreground);
+    border-bottom: none;
+  }
+
+  /* ---- title panel ---- */
+  .comic .panel-title {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .comic .panel-title p {
+    margin: 0;
+    opacity: 0.8;
+  }
+
+  .comic .panel-title .comic-title {
+    font-size: 1.6rem;
+    line-height: 1.2;
+    opacity: 1;
+  }
+
+  .comic .cast {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .comic .cast figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-comic), cursive;
+    font-size: 1.1rem;
+  }
+
+  /* ---- caption ---- */
+  .comic .caption {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 2px solid var(--foreground);
+  }
+
+  /* ---- whiteboard ---- */
+  .comic .board {
+    align-self: center;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--foreground);
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--foreground) 5%, var(--background));
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  .comic .board .katex {
+    font-size: 1.05em;
+  }
+
+  /* ---- dialogue ---- */
+  .comic .say {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+  }
+
+  .comic .say-right {
+    flex-direction: row-reverse;
+  }
+
+  .comic .bubble {
+    position: relative;
+    margin-bottom: 1.1rem;
+    padding: 0.4rem 0.75rem;
+    border: 2px solid var(--foreground);
+    border-radius: 16px;
+    background: var(--background);
+    font-family: var(--font-comic), cursive;
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+
+  /* Tail: a rotated square with two borders, pointing at the speaker. */
+  .comic .bubble::before {
+    content: "";
+    position: absolute;
+    bottom: 10px;
+    width: 11px;
+    height: 11px;
+    background: var(--background);
+    transform: rotate(45deg);
+  }
+
+  .comic .say-left .bubble::before {
+    left: -7.5px;
+    border-left: 2px solid var(--foreground);
+    border-bottom: 2px solid var(--foreground);
+  }
+
+  .comic .say-right .bubble::before {
+    right: -7.5px;
+    border-right: 2px solid var(--foreground);
+    border-top: 2px solid var(--foreground);
+  }
+
+  /* Tables inside panels (e.g. "Alice's notes"). */
+  .comic table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+
+  .comic :is(th, td) {
+    padding: 0.45em 1em 0.45em 0;
+    text-align: start;
+  }
+
+  .comic thead tr,
+  .comic tbody tr:not(:last-child) {
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--foreground) 18%, transparent);
+  }
+
+  .comic .table-wrapper {
+    margin: 0;
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import type { TocItem } from "@/utils/buildTocTree";
+import { renderHeadingText } from "@/utils/renderHeadingText";
 
 type Props = { items: TocItem[] };
 
@@ -10,7 +11,7 @@ const { items } = Astro.props;
   {
     items.map(item => (
       <li>
-        <a href={`#${item.slug}`}>{item.text}</a>
+        <a href={`#${item.slug}`} set:html={renderHeadingText(item.text)} />
         {item.children.length > 0 && <Astro.self items={item.children} />}
       </li>
     ))

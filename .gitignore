@@ -31,3 +31,6 @@ public/pagefind
 
 # docker compose
 compose.override.yaml
+
+# Design source files (Open Peeps library etc.), not published
+design/

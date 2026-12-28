@@ -5,6 +5,7 @@ import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
 import "@/styles/global.css";
+import "katex/dist/katex.min.css";
 import CustomHead from "@/custom/Head.astro";
 import CustomBodyEnd from "@/custom/BodyEnd.astro";
 
@@ -47,6 +48,13 @@ const rssHref = getAssetPath("rss.xml");
       cssVariable="--font-google-sans-code"
       preload={[{ subset: "latin", weight: 400, style: "normal" }]}
     />
+    <!-- Reading style font (src/styles/reading-style.css). Remove to revert. -->
+    <Font
+      cssVariable="--font-roboto-mono"
+      preload={[{ subset: "latin", weight: 400, style: "normal" }]}
+    />
+    <!-- Comic speech bubbles; only downloaded on pages that use it. -->
+    <Font cssVariable="--font-comic" />
 
     <!-- Primary meta -->
     <title>{title}</title>

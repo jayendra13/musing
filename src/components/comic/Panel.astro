@@ -1,0 +1,14 @@
+---
+/**
+ * One square comic panel. Put a <Caption> first (optional), then any mix of
+ * <Board> and <Say>. `wide` spans both columns (2:1). Panels grow taller
+ * rather than clip if their content does not fit.
+ */
+type Props = { wide?: boolean; title?: boolean };
+
+const { wide = false, title = false } = Astro.props;
+---
+
+<section class:list={["panel", { "panel-wide": wide, "panel-title": title }]}>
+  <slot />
+</section>
